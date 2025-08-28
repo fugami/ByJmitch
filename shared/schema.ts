@@ -1,0 +1,56 @@
+import { sql } from "drizzle-orm";
+import { pgTable, text, varchar, boolean, timestamp, integer, jsonb } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+export const feedItems = pgTable("feed_items", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  description: text("description"),
+  category: text("category").notNull(),
+  isShowcase: boolean("is_showcase").default(false).notNull(),
+  details: jsonb("details"),
+  imageUrl: text("image_url"),
+  timestamp: timestamp("timestamp").defaultNow().notNull(),
+});
+
+export const showcaseProjects = pgTable("showcase_projects", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  projectType: text("project_type").notNull(),
+  clientType: text("client_type").notNull(), // "Client" or "Personal"
+  imageUrl: text("image_url"),
+  date: text("date").notNull(),
+  duration: text("duration"),
+  tools: text("tools"),
+  stats: jsonb("stats"), // For download count, rating, etc.
+});
+
+export const activityData = pgTable("activity_data", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  date: text("date").notNull().unique(), // YYYY-MM-DD format
+  shipCount: integer("ship_count").default(0).notNull(),
+});
+
+export const insertFeedItemSchema = createInsertSchema(feedItems).omit({
+  id: true,
+  timestamp: true,
+});
+
+export const insertShowcaseProjectSchema = createInsertSchema(showcaseProjects).omit({
+  id: true,
+});
+
+export const insertActivityDataSchema = createInsertSchema(activityData).omit({
+  id: true,
+});
+
+export type InsertFeedItem = z.infer<typeof insertFeedItemSchema>;
+export type FeedItem = typeof feedItems.$inferSelect;
+
+export type InsertShowcaseProject = z.infer<typeof insertShowcaseProjectSchema>;
+export type ShowcaseProject = typeof showcaseProjects.$inferSelect;
+
+export type InsertActivityData = z.infer<typeof insertActivityDataSchema>;
+export type ActivityData = typeof activityData.$inferSelect;

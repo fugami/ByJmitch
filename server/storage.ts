@@ -1,0 +1,249 @@
+import { type FeedItem, type InsertFeedItem, type ShowcaseProject, type InsertShowcaseProject, type ActivityData, type InsertActivityData } from "@shared/schema";
+import { randomUUID } from "crypto";
+
+export interface IStorage {
+  // Feed Items
+  getFeedItems(): Promise<FeedItem[]>;
+  createFeedItem(item: InsertFeedItem): Promise<FeedItem>;
+  
+  // Showcase Projects
+  getShowcaseProjects(): Promise<ShowcaseProject[]>;
+  createShowcaseProject(project: InsertShowcaseProject): Promise<ShowcaseProject>;
+  
+  // Activity Data
+  getActivityData(): Promise<ActivityData[]>;
+  createActivityData(data: InsertActivityData): Promise<ActivityData>;
+  updateActivityData(date: string, shipCount: number): Promise<ActivityData>;
+}
+
+export class MemStorage implements IStorage {
+  private feedItems: Map<string, FeedItem>;
+  private showcaseProjects: Map<string, ShowcaseProject>;
+  private activityData: Map<string, ActivityData>;
+
+  constructor() {
+    this.feedItems = new Map();
+    this.showcaseProjects = new Map();
+    this.activityData = new Map();
+    
+    // Initialize with some sample data
+    this.initializeSampleData();
+  }
+
+  private initializeSampleData() {
+    // Sample feed items
+    const sampleFeedItems: InsertFeedItem[] = [
+      {
+        title: "Jordan wrote a draft of a blog post",
+        description: "Completed a 1,200-word draft on \"Design Systems in Modern Web Development\" covering component libraries, token systems, and scalability patterns.",
+        category: "Writing",
+        isShowcase: false,
+        details: {
+          wordCount: 1247,
+          status: "Ready for review"
+        }
+      },
+      {
+        title: "Jordan completed the redesign of TaskFlow dashboard",
+        description: "Complete UI/UX redesign of a project management dashboard with improved data visualization, streamlined navigation, and modern component library implementation.",
+        category: "UI/UX Design",
+        isShowcase: true,
+        imageUrl: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400",
+        details: {
+          duration: "3 weeks",
+          client: "TaskFlow Inc.",
+          tools: "Figma, React, Tailwind",
+          team: "Solo project"
+        }
+      },
+      {
+        title: "Jordan prototyped a new animation library",
+        description: "Built a lightweight CSS animation library focusing on micro-interactions and scroll-triggered animations. Includes 15 pre-built animations and a simple API.",
+        category: "Development",
+        isShowcase: false,
+        details: {
+          packageName: "@jordan/animate",
+          size: "2.3KB gzipped",
+          dependencies: "zero dependencies"
+        }
+      },
+      {
+        title: "Jordan launched the Mindful Moments mobile app",
+        description: "A mindfulness and meditation app with guided sessions, progress tracking, and beautiful ambient soundscapes. Built with React Native and launched on both iOS and Android.",
+        category: "Mobile App",
+        isShowcase: true,
+        imageUrl: "https://images.unsplash.com/photo-1544027993-37dbfe43562a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400",
+        details: {
+          downloads: "1.2K downloads",
+          rating: "4.8 rating",
+          platform: "iOS & Android"
+        }
+      },
+      {
+        title: "Jordan recorded a design system workshop",
+        description: "45-minute workshop covering the fundamentals of building scalable design systems, including token architecture, component documentation, and team adoption strategies.",
+        category: "Education",
+        isShowcase: false,
+        details: {
+          duration: "45 minutes",
+          attendees: "87 participants",
+          platform: "YouTube Live"
+        }
+      }
+    ];
+
+    // Sample showcase projects
+    const sampleProjects: InsertShowcaseProject[] = [
+      {
+        title: "TaskFlow Dashboard",
+        description: "A comprehensive redesign of a project management platform focusing on user experience and data visualization.",
+        projectType: "UI/UX Design",
+        clientType: "Client",
+        imageUrl: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=300",
+        date: "Dec 2023",
+        duration: "3 weeks",
+        tools: "Figma, React, Tailwind"
+      },
+      {
+        title: "Mindful Moments",
+        description: "Mobile meditation app with guided sessions, progress tracking, and ambient soundscapes for mindfulness practice.",
+        projectType: "Mobile App",
+        clientType: "Personal",
+        imageUrl: "https://images.unsplash.com/photo-1544027993-37dbfe43562a?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=300",
+        date: "Nov 2023",
+        stats: {
+          downloads: "1.2K",
+          rating: 4.8
+        }
+      },
+      {
+        title: "Artisan Marketplace",
+        description: "E-commerce platform for independent artists and craftspeople to showcase and sell their handmade creations.",
+        projectType: "Web Platform",
+        clientType: "Client",
+        imageUrl: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=300",
+        date: "Oct 2023"
+      },
+      {
+        title: "FinanceFlow Analytics",
+        description: "Advanced financial analytics dashboard with real-time data visualization and predictive insights for investment firms.",
+        projectType: "Data Viz",
+        clientType: "Client",
+        imageUrl: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=300",
+        date: "Sep 2023"
+      },
+      {
+        title: "DesignSystem Pro",
+        description: "Comprehensive design system and component library built for scalable web applications with detailed documentation.",
+        projectType: "Design System",
+        clientType: "Personal",
+        imageUrl: "https://images.unsplash.com/photo-1559028006-448665bd7c7f?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=300",
+        date: "Aug 2023"
+      },
+      {
+        title: "EduFlow Learning",
+        description: "Interactive learning platform with gamified progression, video content, and collaborative study features for online education.",
+        projectType: "EdTech",
+        clientType: "Client",
+        imageUrl: "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=300",
+        date: "Jul 2023"
+      }
+    ];
+
+    // Create sample data
+    sampleFeedItems.forEach(item => {
+      const id = randomUUID();
+      const feedItem: FeedItem = {
+        ...item,
+        id,
+        timestamp: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000)
+      };
+      this.feedItems.set(id, feedItem);
+    });
+
+    sampleProjects.forEach(project => {
+      const id = randomUUID();
+      const showcaseProject: ShowcaseProject = {
+        ...project,
+        id
+      };
+      this.showcaseProjects.set(id, showcaseProject);
+    });
+
+    // Generate sample activity data for the last year
+    const today = new Date();
+    for (let i = 0; i < 365; i++) {
+      const date = new Date(today);
+      date.setDate(date.getDate() - i);
+      const dateStr = date.toISOString().split('T')[0];
+      
+      // Random ship count (0-4, weighted towards lower numbers)
+      const shipCount = Math.random() < 0.7 ? Math.floor(Math.random() * 3) : Math.floor(Math.random() * 5);
+      
+      const activityItem: ActivityData = {
+        id: randomUUID(),
+        date: dateStr,
+        shipCount
+      };
+      this.activityData.set(dateStr, activityItem);
+    }
+  }
+
+  async getFeedItems(): Promise<FeedItem[]> {
+    return Array.from(this.feedItems.values()).sort((a, b) => 
+      new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+    );
+  }
+
+  async createFeedItem(insertItem: InsertFeedItem): Promise<FeedItem> {
+    const id = randomUUID();
+    const feedItem: FeedItem = {
+      ...insertItem,
+      id,
+      timestamp: new Date()
+    };
+    this.feedItems.set(id, feedItem);
+    return feedItem;
+  }
+
+  async getShowcaseProjects(): Promise<ShowcaseProject[]> {
+    return Array.from(this.showcaseProjects.values());
+  }
+
+  async createShowcaseProject(insertProject: InsertShowcaseProject): Promise<ShowcaseProject> {
+    const id = randomUUID();
+    const showcaseProject: ShowcaseProject = {
+      ...insertProject,
+      id
+    };
+    this.showcaseProjects.set(id, showcaseProject);
+    return showcaseProject;
+  }
+
+  async getActivityData(): Promise<ActivityData[]> {
+    return Array.from(this.activityData.values());
+  }
+
+  async createActivityData(insertData: InsertActivityData): Promise<ActivityData> {
+    const id = randomUUID();
+    const activityData: ActivityData = {
+      ...insertData,
+      id
+    };
+    this.activityData.set(insertData.date, activityData);
+    return activityData;
+  }
+
+  async updateActivityData(date: string, shipCount: number): Promise<ActivityData> {
+    const existing = this.activityData.get(date);
+    if (existing) {
+      existing.shipCount = shipCount;
+      this.activityData.set(date, existing);
+      return existing;
+    } else {
+      return this.createActivityData({ date, shipCount });
+    }
+  }
+}
+
+export const storage = new MemStorage();

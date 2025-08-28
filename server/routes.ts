@@ -1,0 +1,80 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { insertFeedItemSchema, insertShowcaseProjectSchema, insertActivityDataSchema } from "@shared/schema";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Feed Items
+  app.get("/api/feed-items", async (req, res) => {
+    try {
+      const feedItems = await storage.getFeedItems();
+      res.json(feedItems);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch feed items" });
+    }
+  });
+
+  app.post("/api/feed-items", async (req, res) => {
+    try {
+      const validatedData = insertFeedItemSchema.parse(req.body);
+      const feedItem = await storage.createFeedItem(validatedData);
+      res.status(201).json(feedItem);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid feed item data" });
+    }
+  });
+
+  // Showcase Projects
+  app.get("/api/showcase-projects", async (req, res) => {
+    try {
+      const projects = await storage.getShowcaseProjects();
+      res.json(projects);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch showcase projects" });
+    }
+  });
+
+  app.post("/api/showcase-projects", async (req, res) => {
+    try {
+      const validatedData = insertShowcaseProjectSchema.parse(req.body);
+      const project = await storage.createShowcaseProject(validatedData);
+      res.status(201).json(project);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid showcase project data" });
+    }
+  });
+
+  // Activity Data
+  app.get("/api/activity-data", async (req, res) => {
+    try {
+      const activityData = await storage.getActivityData();
+      res.json(activityData);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch activity data" });
+    }
+  });
+
+  app.post("/api/activity-data", async (req, res) => {
+    try {
+      const validatedData = insertActivityDataSchema.parse(req.body);
+      const activityData = await storage.createActivityData(validatedData);
+      res.status(201).json(activityData);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid activity data" });
+    }
+  });
+
+  app.put("/api/activity-data/:date", async (req, res) => {
+    try {
+      const { date } = req.params;
+      const { shipCount } = req.body;
+      const activityData = await storage.updateActivityData(date, shipCount);
+      res.json(activityData);
+    } catch (error) {
+      res.status(400).json({ message: "Failed to update activity data" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
