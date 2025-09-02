@@ -56,15 +56,23 @@ Return organized markdown with clear section headers and Jordan's original conte
       max_completion_tokens: 1500
     });
 
-    const content = response.choices[0].message.content;
+    // Debug logging to see what OpenAI actually returns
+    console.log("OpenAI Response Structure:", JSON.stringify(response, null, 2));
+    console.log("Response choices length:", response.choices?.length);
+    console.log("First choice:", JSON.stringify(response.choices?.[0], null, 2));
+    console.log("Message content:", response.choices?.[0]?.message?.content);
+    
+    const content = response.choices?.[0]?.message?.content;
     
     if (!content) {
+      console.error("No content in OpenAI response. Full response:", JSON.stringify(response, null, 2));
       throw new Error("No content generated from OpenAI");
     }
 
     return { content };
   } catch (error) {
     console.error("Blog generation error:", error);
+    console.error("Error details:", JSON.stringify(error, null, 2));
     throw new Error("Failed to organize transcript: " + (error as Error).message);
   }
 }
