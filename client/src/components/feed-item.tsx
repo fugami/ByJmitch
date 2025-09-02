@@ -10,10 +10,9 @@ interface FeedItemProps {
 // Helper function to generate display title
 const getDisplayTitle = (item: any) => {
   const categories = item.categories || [];
-  const firstCategory = categories[0];
   
   // Special case for morning pages
-  if (firstCategory === 'morning-pages') {
+  if (categories.includes('morning-pages')) {
     return 'Jordan practiced morning pages.';
   }
   
@@ -24,14 +23,21 @@ const getDisplayTitle = (item: any) => {
   }
   
   if (item.type === 'ship') {
-    // Practice posts: "Jordan practiced [category] with his [title]."
-    return firstCategory 
-      ? `Jordan practiced ${firstCategory} with his ${originalTitle}.`
-      : originalTitle;
+    // Practice posts
+    if (categories.length === 0) {
+      return originalTitle;
+    } else if (categories.length === 1) {
+      return `Jordan practiced ${categories[0]} with his ${originalTitle}.`;
+    } else if (categories.length === 2) {
+      return `Jordan practiced ${categories[0]} & ${categories[1]} with his ${originalTitle}.`;
+    } else {
+      // More than 2 categories, show first two with & 
+      return `Jordan practiced ${categories[0]} & ${categories[1]} with his ${originalTitle}.`;
+    }
   } else {
     // Showcase posts: "Jordan shipped a [category] with his [title]."
-    return firstCategory 
-      ? `Jordan shipped a ${firstCategory} with his ${originalTitle}.`
+    return categories.length > 0 
+      ? `Jordan shipped a ${categories[0]} with his ${originalTitle}.`
       : originalTitle;
   }
 };
