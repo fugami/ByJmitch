@@ -139,27 +139,7 @@ export function Heatmap() {
         </div>
       </div>
 
-      <div className="bg-card border border-border rounded-lg p-6 edgy-border">
-        <h3 className="text-lg font-bold mb-4 text-primary uppercase tracking-widest">QUICK STATS</h3>
-        <div className="space-y-4">
-          <div className="flex justify-between items-center">
-            <span className="text-muted-foreground font-mono uppercase tracking-wide">THIS WEEK</span>
-            <span className="font-bold text-accent" data-testid="stat-this-week">{stats.thisWeek} SHIPS</span>
-          </div>
-          <div className="flex justify-between items-center">
-            <span className="text-muted-foreground font-mono uppercase tracking-wide">SHOWCASES</span>
-            <span className="font-bold text-accent" data-testid="stat-showcases">12 PROJECTS</span>
-          </div>
-          <div className="flex justify-between items-center">
-            <span className="text-muted-foreground font-mono uppercase tracking-wide">CURRENT STREAK</span>
-            <span className="font-bold text-primary" data-testid="stat-current-streak">{stats.currentStreak} DAYS</span>
-          </div>
-          <div className="flex justify-between items-center">
-            <span className="text-muted-foreground font-mono uppercase tracking-wide">BEST STREAK</span>
-            <span className="font-bold text-accent" data-testid="stat-best-streak">{stats.bestStreak} DAYS</span>
-          </div>
-        </div>
-      </div>
+      
     </>
   );
 }
