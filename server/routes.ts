@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertFeedItemSchema, insertShowcaseProjectSchema, insertActivityDataSchema } from "@shared/schema";
 import { transcribeAudio } from "./transcription";
+import { generateBlogPost } from "./blog-generation";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Feed Items
@@ -117,6 +118,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Transcription endpoint error:", error);
       res.status(500).json({ 
         message: "Failed to transcribe audio",
+        error: (error as Error).message 
+      });
+    }
+  });
+
+  // Blog post generation endpoint
+  app.post("/api/generate-blog-post", async (req, res) => {
+    try {
+      const { transcript, projectData } = req.body;
+      
+      if (!transcript) {
+        return res.status(400).json({ message: "No transcript provided" });
+      }
+
+      if (!projectData) {
+        return res.status(400).json({ message: "No project data provided" });
+      }
+
+      const result = await generateBlogPost(transcript, projectData);
+      
+      res.json(result);
+    } catch (error) {
+      console.error("Blog generation endpoint error:", error);
+      res.status(500).json({ 
+        message: "Failed to generate blog post",
         error: (error as Error).message 
       });
     }

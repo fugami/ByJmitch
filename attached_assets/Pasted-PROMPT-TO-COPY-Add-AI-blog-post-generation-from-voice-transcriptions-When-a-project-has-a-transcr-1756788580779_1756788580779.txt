@@ -1,0 +1,46 @@
+PROMPT TO COPY:
+
+Add AI blog post generation from voice transcriptions. When a project has a transcript, users should be able to generate a polished blog post from it.
+
+Implementation Requirements:
+
+Add blog post generation service in server/blog-generation.ts:
+
+Use existing OpenAI setup (same pattern as transcription.ts)
+Create generateBlogPost(transcript: string, projectData: ShowcaseProject) function
+Use GPT-5 model with structured prompt that preserves original voice while improving readability
+Return formatted markdown blog post with proper headings and flow
+Add backend endpoint POST /api/generate-blog-post in server/routes.ts:
+
+Accept transcript and project metadata
+Call blog generation service
+Return formatted blog post content
+Add proper error handling
+Update project detail page client/src/pages/project-detail.tsx:
+
+Add "Generate Blog Post" button in transcript section (only when transcript exists)
+Use React Query mutation for API call with loading state
+Show generated blog post in expandable section with proper markdown rendering
+Add copy-to-clipboard functionality
+Include regenerate option
+Blog post prompt design:
+
+Preserve Jordan's authentic voice and personality from transcript
+Structure with engaging title, intro, project details, technical insights, conclusion
+Incorporate project metadata (tools, duration, type) naturally
+Maintain creative, edgy tone matching the portfolio aesthetic
+Generate 400-800 word posts with proper flow
+UI Design:
+
+Button styled to match existing edgy design (cyan accents, angular borders)
+Loading state with spinner and "Generating blog post..." message
+Generated content in styled markdown container
+Copy button with success feedback
+Collapsible section to keep page clean
+Technical Integration:
+
+Follow existing OpenAI service pattern from transcription.ts
+Use established React Query patterns for API calls
+Maintain consistent error handling and loading states
+Match existing component styling and data flow
+The infrastructure supports this perfectly - just extend the existing OpenAI integration and add the UI components to the project detail page.
