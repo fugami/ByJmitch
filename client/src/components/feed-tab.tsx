@@ -4,6 +4,7 @@ import { useLocation } from "wouter";
 import { Post } from "@shared/schema";
 import { Heatmap } from "./heatmap";
 import { AudioPlayer } from "./ui/audio-player";
+import { ImageGalleryModal } from "./image-gallery-modal";
 import { Star, ChevronDown, BarChart3, PieChart } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,12 @@ export function FeedTab() {
 
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
   const [analyticsView, setAnalyticsView] = useState<'ships' | 'all'>('ships');
+  const [galleryModal, setGalleryModal] = useState<{
+    isOpen: boolean;
+    images: string[];
+    initialIndex: number;
+    title: string;
+  }>({ isOpen: false, images: [], initialIndex: 0, title: '' });
 
   const toggleItem = (id: string) => {
     const newExpanded = new Set(expandedItems);
@@ -53,6 +60,28 @@ export function FeedTab() {
     } else {
       return 'now';
     }
+  };
+
+  const openGallery = (item: Post, imageIndex: number = 0) => {
+    const images: string[] = [];
+    if (item.imageUrls && item.imageUrls.length > 0) {
+      images.push(...item.imageUrls);
+    } else if (item.imageUrl) {
+      images.push(item.imageUrl);
+    }
+    
+    if (images.length > 0) {
+      setGalleryModal({
+        isOpen: true,
+        images,
+        initialIndex: imageIndex,
+        title: item.title
+      });
+    }
+  };
+
+  const closeGallery = () => {
+    setGalleryModal({ isOpen: false, images: [], initialIndex: 0, title: '' });
   };
 
   if (isLoading) {
@@ -137,7 +166,12 @@ export function FeedTab() {
                                   key={index}
                                   src={imageUrl} 
                                   alt={`${item.title} image ${index + 1}`}
-                                  className="w-full h-48 object-cover rounded-lg"
+                                  className="w-full h-48 object-cover rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    openGallery(item, index);
+                                  }}
+                                  data-testid={`gallery-image-${item.id}-${index}`}
                                 />
                               ))}
                             </div>
@@ -145,7 +179,12 @@ export function FeedTab() {
                             <img 
                               src={item.imageUrl} 
                               alt={item.title}
-                              className="w-full max-w-md h-48 object-cover rounded-lg mb-3"
+                              className="w-full max-w-md h-48 object-cover rounded-lg mb-3 cursor-pointer hover:opacity-90 transition-opacity"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openGallery(item, 0);
+                              }}
+                              data-testid={`gallery-image-${item.id}-0`}
                             />
                           )}
                           <Button 
@@ -168,7 +207,12 @@ export function FeedTab() {
                                   key={index}
                                   src={imageUrl} 
                                   alt={`${item.title} image ${index + 1}`}
-                                  className="w-full h-48 object-cover rounded-lg"
+                                  className="w-full h-48 object-cover rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    openGallery(item, index);
+                                  }}
+                                  data-testid={`gallery-image-${item.id}-${index}`}
                                 />
                               ))}
                             </div>
@@ -176,7 +220,12 @@ export function FeedTab() {
                             <img 
                               src={item.imageUrl} 
                               alt={item.title}
-                              className="w-full max-w-md h-48 object-cover rounded-lg mb-3"
+                              className="w-full max-w-md h-48 object-cover rounded-lg mb-3 cursor-pointer hover:opacity-90 transition-opacity"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openGallery(item, 0);
+                              }}
+                              data-testid={`gallery-image-${item.id}-0`}
                             />
                           )}
                           
@@ -312,6 +361,15 @@ export function FeedTab() {
           </div>
         </div>
       </div>
+
+      {/* Image Gallery Modal */}
+      <ImageGalleryModal
+        isOpen={galleryModal.isOpen}
+        onClose={closeGallery}
+        images={galleryModal.images}
+        initialIndex={galleryModal.initialIndex}
+        title={galleryModal.title}
+      />
     </div>
   );
 }
