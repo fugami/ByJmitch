@@ -182,6 +182,9 @@ export default function CreatePage() {
   };
 
   const onSubmitShowcase = async (data: any) => {
+    // Clear any previous root errors
+    showcaseForm.clearErrors("root");
+    
     // Validate required fields
     if (!data.projectType) {
       showcaseForm.setError("projectType", { type: "required", message: "Project type is required" });
@@ -681,6 +684,8 @@ export default function CreatePage() {
                 </Label>
                 <Select onValueChange={(value) => {
                   showcaseForm.setValue("projectType", value);
+                  showcaseForm.clearErrors("projectType"); // Clear any existing errors
+                  showcaseForm.clearErrors("root"); // Clear root errors too
                   showcaseForm.trigger("projectType"); // Trigger validation
                 }}>
                   <SelectTrigger className="mt-1 edgy-border" data-testid="select-showcase-type">
