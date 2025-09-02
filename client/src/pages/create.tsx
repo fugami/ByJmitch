@@ -1,87 +1,38 @@
 import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { z } from "zod";
-import { insertFeedItemSchema, insertShowcaseProjectSchema } from "@shared/schema";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ArrowLeft } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { apiRequest } from "@/lib/queryClient";
 
-export default function Create() {
+export default function CreatePage() {
   const [, navigate] = useLocation();
-  const [contentType, setContentType] = useState<"showcase" | "ship">("ship");
-  const { toast } = useToast();
+  const [contentType, setContentType] = useState<"ship" | "showcase">("ship");
   const queryClient = useQueryClient();
 
-  // Ship form schema
-  const shipFormSchema = insertFeedItemSchema.extend({
-    title: z.string().min(1, "Title is required"),
-    description: z.string().optional(),
-    imageUrl: z.string().url().optional().or(z.literal("")),
-    isPrivate: z.boolean().default(false),
-    isShowcase: z.boolean().default(false),
-    details: z.object({
-      timeSpent: z.string().optional(),
-      technologies: z.string().optional(),
-      learnings: z.string().optional(),
-    }).optional(),
-  });
-
-  // Showcase form schema
-  const showcaseFormSchema = insertShowcaseProjectSchema.extend({
-    title: z.string().min(1, "Title is required"),
-    description: z.string().min(1, "Description is required"),
-    imageUrl: z.string().url().optional().or(z.literal("")),
-    projectType: z.string().min(1, "Project type is required"),
-    clientType: z.string().min(1, "Client type is required"),
-    date: z.string().min(1, "Date is required"),
-    duration: z.string().optional(),
-    tools: z.string().optional(),
-    stats: z.object({
-      downloads: z.string().optional(),
-      rating: z.string().optional(),
-    }).optional(),
-  });
-
+  // Ship form
   const shipForm = useForm({
-    resolver: zodResolver(shipFormSchema),
     defaultValues: {
       title: "",
       description: "",
-      imageUrl: "",
       isPrivate: false,
-      isShowcase: false,
-      details: {
-        timeSpent: "",
-        technologies: "",
-        learnings: "",
-      },
     },
   });
 
+  // Showcase form
   const showcaseForm = useForm({
-    resolver: zodResolver(showcaseFormSchema),
     defaultValues: {
       title: "",
       description: "",
-      imageUrl: "",
       projectType: "",
-      clientType: "",
       date: "",
-      duration: "",
-      tools: "",
-      stats: {
-        downloads: "",
-        rating: "",
-      },
+      imageUrl: "",
     },
   });
 
@@ -90,18 +41,8 @@ export default function Create() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/feed-items'] });
       queryClient.invalidateQueries({ queryKey: ['/api/activity-data'] });
-      toast({
-        title: "SUCCESS",
-        description: "Ship created successfully",
-      });
+      shipForm.reset();
       navigate('/');
-    },
-    onError: () => {
-      toast({
-        title: "ERROR",
-        description: "Failed to create ship",
-        variant: "destructive",
-      });
     },
   });
 
@@ -110,38 +51,33 @@ export default function Create() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/showcase-projects'] });
       queryClient.invalidateQueries({ queryKey: ['/api/feed-items'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/activity-data'] });
-      toast({
-        title: "SUCCESS",
-        description: "Showcase created successfully",
-      });
+      showcaseForm.reset();
       navigate('/');
-    },
-    onError: () => {
-      toast({
-        title: "ERROR",
-        description: "Failed to create showcase",
-        variant: "destructive",
-      });
     },
   });
 
   const onSubmitShip = (data: any) => {
     const cleanData = {
-      ...data,
-      details: Object.values(data.details || {}).some(v => v) ? data.details : undefined,
-      imageUrl: data.imageUrl || undefined,
+      title: data.title,
+      description: data.description || undefined,
+      category: "Ship",
+      isShowcase: false,
+      isPrivate: data.isPrivate || false,
     };
     createShipMutation.mutate(cleanData);
   };
 
   const onSubmitShowcase = async (data: any) => {
+    // Validate required fields
+    if (!data.projectType) {
+      showcaseForm.setError("projectType", { type: "required", message: "Project type is required" });
+      return;
+    }
+
     const cleanData = {
       ...data,
       imageUrl: data.imageUrl || undefined,
-      duration: data.duration || undefined,
-      tools: data.tools || undefined,
-      stats: Object.values(data.stats || {}).some(v => v) ? data.stats : undefined,
+      clientType: "Personal", // Default value since we removed this field
     };
     
     try {
@@ -157,18 +93,18 @@ export default function Create() {
         imageUrl: data.imageUrl || undefined,
       };
       
-      await createShipMutation.mutateAsync(feedData);
+      await apiRequest('POST', '/api/feed-items', feedData);
+      queryClient.invalidateQueries({ queryKey: ['/api/feed-items'] });
     } catch (error) {
       // Error handling is done by the mutations
     }
   };
 
   return (
-    <div className="bg-background text-foreground min-h-screen">
-      {/* Header */}
-      <header className="border-b border-border bg-background/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
+    <div className="min-h-screen bg-background">
+      <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="h-16 flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <Button
                 variant="ghost"
@@ -216,7 +152,7 @@ export default function Create() {
           </p>
         </div>
 
-        {/* Forms */}
+        {/* Ship Form */}
         {contentType === "ship" ? (
           <form onSubmit={shipForm.handleSubmit(onSubmitShip)} className="space-y-6">
             <div className="space-y-4">
@@ -226,7 +162,7 @@ export default function Create() {
                 </Label>
                 <Input
                   id="ship-title"
-                  {...shipForm.register("title")}
+                  {...shipForm.register("title", { required: "Title is required" })}
                   placeholder="What did you ship today?"
                   className="mt-1 edgy-border"
                   data-testid="input-ship-title"
@@ -254,56 +190,18 @@ export default function Create() {
 
               <div>
                 <Label htmlFor="ship-image" className="text-sm font-bold text-primary uppercase tracking-wide">
-                  IMAGE URL
+                  IMAGE (OPTIONAL)
                 </Label>
                 <Input
                   id="ship-image"
-                  {...shipForm.register("imageUrl")}
-                  placeholder="https://example.com/image.jpg"
+                  type="file"
+                  accept="image/*"
                   className="mt-1 edgy-border"
                   data-testid="input-ship-image"
                 />
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <Label htmlFor="ship-time" className="text-sm font-bold text-primary uppercase tracking-wide">
-                    TIME SPENT
-                  </Label>
-                  <Input
-                    id="ship-time"
-                    {...shipForm.register("details.timeSpent")}
-                    placeholder="2 hours"
-                    className="mt-1 edgy-border"
-                    data-testid="input-ship-time"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="ship-tech" className="text-sm font-bold text-primary uppercase tracking-wide">
-                    TECHNOLOGIES
-                  </Label>
-                  <Input
-                    id="ship-tech"
-                    {...shipForm.register("details.technologies")}
-                    placeholder="React, TypeScript"
-                    className="mt-1 edgy-border"
-                    data-testid="input-ship-tech"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="ship-learnings" className="text-sm font-bold text-primary uppercase tracking-wide">
-                    LEARNINGS
-                  </Label>
-                  <Input
-                    id="ship-learnings"
-                    {...shipForm.register("details.learnings")}
-                    placeholder="Key insights"
-                    className="mt-1 edgy-border"
-                    data-testid="input-ship-learnings"
-                  />
-                </div>
+                <p className="text-xs text-muted-foreground mt-1 font-mono">
+                  Upload an image to showcase your work
+                </p>
               </div>
 
               <div className="flex items-center space-x-4">
@@ -330,6 +228,7 @@ export default function Create() {
             </Button>
           </form>
         ) : (
+          /* Showcase Form */
           <form onSubmit={showcaseForm.handleSubmit(onSubmitShowcase)} className="space-y-6">
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -339,7 +238,7 @@ export default function Create() {
                   </Label>
                   <Input
                     id="showcase-title"
-                    {...showcaseForm.register("title")}
+                    {...showcaseForm.register("title", { required: "Title is required" })}
                     placeholder="Project name"
                     className="mt-1 edgy-border"
                     data-testid="input-showcase-title"
@@ -357,8 +256,8 @@ export default function Create() {
                   </Label>
                   <Input
                     id="showcase-date"
-                    {...showcaseForm.register("date")}
-                    placeholder="Dec 2023"
+                    type="date"
+                    {...showcaseForm.register("date", { required: "Date is required" })}
                     className="mt-1 edgy-border"
                     data-testid="input-showcase-date"
                   />
@@ -376,7 +275,7 @@ export default function Create() {
                 </Label>
                 <Textarea
                   id="showcase-description"
-                  {...showcaseForm.register("description")}
+                  {...showcaseForm.register("description", { required: "Description is required" })}
                   placeholder="Detailed project description..."
                   className="mt-1 edgy-border"
                   rows={4}
@@ -385,6 +284,31 @@ export default function Create() {
                 {showcaseForm.formState.errors.description && (
                   <p className="text-sm text-destructive mt-1">
                     {showcaseForm.formState.errors.description.message}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <Label htmlFor="showcase-type" className="text-sm font-bold text-primary uppercase tracking-wide">
+                  PROJECT TYPE *
+                </Label>
+                <Select onValueChange={(value) => {
+                  showcaseForm.setValue("projectType", value);
+                  showcaseForm.trigger("projectType"); // Trigger validation
+                }}>
+                  <SelectTrigger className="mt-1 edgy-border" data-testid="select-showcase-type">
+                    <SelectValue placeholder="Select type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="video">VIDEO</SelectItem>
+                    <SelectItem value="photography">PHOTOGRAPHY</SelectItem>
+                    <SelectItem value="design">DESIGN</SelectItem>
+                    <SelectItem value="writing">WRITING</SelectItem>
+                  </SelectContent>
+                </Select>
+                {showcaseForm.formState.errors.projectType && (
+                  <p className="text-sm text-destructive mt-1">
+                    Project type is required
                   </p>
                 )}
               </div>
@@ -400,107 +324,6 @@ export default function Create() {
                   className="mt-1 edgy-border"
                   data-testid="input-showcase-image"
                 />
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <Label htmlFor="showcase-type" className="text-sm font-bold text-primary uppercase tracking-wide">
-                    PROJECT TYPE *
-                  </Label>
-                  <Select onValueChange={(value) => showcaseForm.setValue("projectType", value)}>
-                    <SelectTrigger className="mt-1 edgy-border" data-testid="select-showcase-type">
-                      <SelectValue placeholder="Select type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="UI/UX Design">UI/UX DESIGN</SelectItem>
-                      <SelectItem value="Mobile App">MOBILE APP</SelectItem>
-                      <SelectItem value="Web Platform">WEB PLATFORM</SelectItem>
-                      <SelectItem value="Data Viz">DATA VIZ</SelectItem>
-                      <SelectItem value="Design System">DESIGN SYSTEM</SelectItem>
-                      <SelectItem value="EdTech">EDTECH</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  {showcaseForm.formState.errors.projectType && (
-                    <p className="text-sm text-destructive mt-1">
-                      {showcaseForm.formState.errors.projectType.message}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <Label htmlFor="showcase-client" className="text-sm font-bold text-primary uppercase tracking-wide">
-                    CLIENT TYPE *
-                  </Label>
-                  <Select onValueChange={(value) => showcaseForm.setValue("clientType", value)}>
-                    <SelectTrigger className="mt-1 edgy-border" data-testid="select-showcase-client">
-                      <SelectValue placeholder="Select client" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Client">CLIENT</SelectItem>
-                      <SelectItem value="Personal">PERSONAL</SelectItem>
-                      <SelectItem value="Open Source">OPEN SOURCE</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  {showcaseForm.formState.errors.clientType && (
-                    <p className="text-sm text-destructive mt-1">
-                      {showcaseForm.formState.errors.clientType.message}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <Label htmlFor="showcase-duration" className="text-sm font-bold text-primary uppercase tracking-wide">
-                    DURATION
-                  </Label>
-                  <Input
-                    id="showcase-duration"
-                    {...showcaseForm.register("duration")}
-                    placeholder="2 weeks"
-                    className="mt-1 edgy-border"
-                    data-testid="input-showcase-duration"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <Label htmlFor="showcase-tools" className="text-sm font-bold text-primary uppercase tracking-wide">
-                  TOOLS & TECHNOLOGIES
-                </Label>
-                <Input
-                  id="showcase-tools"
-                  {...showcaseForm.register("tools")}
-                  placeholder="React, TypeScript, Figma"
-                  className="mt-1 edgy-border"
-                  data-testid="input-showcase-tools"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="showcase-downloads" className="text-sm font-bold text-primary uppercase tracking-wide">
-                    DOWNLOADS
-                  </Label>
-                  <Input
-                    id="showcase-downloads"
-                    {...showcaseForm.register("stats.downloads")}
-                    placeholder="1.2k"
-                    className="mt-1 edgy-border"
-                    data-testid="input-showcase-downloads"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="showcase-rating" className="text-sm font-bold text-primary uppercase tracking-wide">
-                    RATING
-                  </Label>
-                  <Input
-                    id="showcase-rating"
-                    {...showcaseForm.register("stats.rating")}
-                    placeholder="4.8"
-                    className="mt-1 edgy-border"
-                    data-testid="input-showcase-rating"
-                  />
-                </div>
               </div>
             </div>
 
