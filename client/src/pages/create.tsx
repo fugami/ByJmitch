@@ -353,7 +353,7 @@ export default function CreatePage() {
               className="font-bold uppercase tracking-wide edgy-border"
               data-testid="button-select-ship"
             >
-              SHIP
+              PRACTICE
             </Button>
             <Button
               variant={contentType === "showcase" ? "default" : "outline"}
@@ -383,7 +383,7 @@ export default function CreatePage() {
                 <Input
                   id="ship-title"
                   {...shipForm.register("title", { required: "Title is required" })}
-                  placeholder="What did you ship today?"
+                  placeholder="What did you practice today?"
                   className="mt-1 edgy-border"
                   data-testid="input-ship-title"
                 />
@@ -401,7 +401,7 @@ export default function CreatePage() {
                 <Textarea
                   id="ship-description"
                   {...shipForm.register("description")}
-                  placeholder="Optional details about your ship..."
+                  placeholder="Optional details about your practice..."
                   className="mt-1 edgy-border"
                   rows={3}
                   data-testid="input-ship-description"
@@ -506,7 +506,7 @@ export default function CreatePage() {
                     data-testid="switch-ship-private"
                   />
                   <Label htmlFor="ship-private" className="text-sm text-muted-foreground font-mono uppercase">
-                    PRIVATE SHIP
+                    PRIVATE PRACTICE
                   </Label>
                 </div>
               </div>
@@ -518,7 +518,7 @@ export default function CreatePage() {
               className="w-full font-bold uppercase tracking-widest edgy-border"
               data-testid="button-create-ship"
             >
-              {createShipMutation.isPending ? "CREATING..." : "CREATE SHIP"}
+              {createShipMutation.isPending ? "CREATING..." : "CREATE PRACTICE"}
             </Button>
           </form>
         ) : (
