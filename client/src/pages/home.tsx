@@ -98,9 +98,6 @@ export default function Home() {
             <p className="text-muted-foreground text-sm">© 2023 Jordan Williams. All rights reserved.</p>
             <div className="flex items-center space-x-4">
               <a href="#" className="text-muted-foreground hover:text-foreground transition-colors text-sm">
-                Privacy
-              </a>
-              <a href="#" className="text-muted-foreground hover:text-foreground transition-colors text-sm">
                 Terms
               </a>
               <a href="#" className="text-muted-foreground hover:text-foreground transition-colors text-sm">
