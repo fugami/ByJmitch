@@ -188,6 +188,31 @@ export default function CreatePage() {
       return;
     }
 
+    // Check if there's a voice recording but transcript hasn't finished processing
+    if (showcaseVoiceRecording && !showcaseOrganizedTranscript) {
+      if (!showcaseTranscript) {
+        showcaseForm.setError("root", { 
+          type: "transcript", 
+          message: "Please wait for the voice recording to be transcribed before submitting." 
+        });
+        return;
+      }
+      if (isOrganizingTranscript) {
+        showcaseForm.setError("root", { 
+          type: "transcript", 
+          message: "Please wait for the transcript to finish organizing before submitting." 
+        });
+        return;
+      }
+      if (!showcaseOrganizedTranscript) {
+        showcaseForm.setError("root", { 
+          type: "transcript", 
+          message: "Please wait for the transcript to be organized before submitting." 
+        });
+        return;
+      }
+    }
+
     let imageUrls: string[] = [];
     if (showcaseImageFiles.length > 0) {
       // Process all images
@@ -738,6 +763,15 @@ export default function CreatePage() {
                 )}
               </div>
             </div>
+
+            {/* Display root form errors */}
+            {showcaseForm.formState.errors.root && (
+              <div className="p-4 bg-red-950/50 border border-red-500/50 rounded-lg">
+                <p className="text-red-400 text-sm">
+                  {showcaseForm.formState.errors.root.message}
+                </p>
+              </div>
+            )}
 
             <Button
               type="submit"
