@@ -53,7 +53,7 @@ Return organized markdown with clear section headers and Jordan's original conte
           content: prompt
         }
       ],
-      max_tokens: 1500,
+      max_completion_tokens: 1500,
       temperature: 0.7
     });
 
