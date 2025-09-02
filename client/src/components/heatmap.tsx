@@ -148,11 +148,14 @@ export function Heatmap() {
               week.map((day, dayIndex) => (
                 <div
                   key={`${weekIndex}-${dayIndex}`}
-                  className="aspect-square rounded-sm transition-all duration-200 hover:scale-110 hover:ring-2 hover:ring-primary cursor-pointer bg-accent"
+                  className="aspect-square rounded-sm transition-all duration-200 hover:scale-110 hover:ring-2 hover:ring-primary cursor-pointer bg-accent relative group"
                   style={getOpacityStyle(day.shipCount)}
-                  title={`${day.shipCount} ships on ${new Date(day.date).toLocaleDateString()}`}
                   data-testid={`heatmap-cell-${day.date}`}
-                />
+                >
+                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                    <span className="text-white font-bold text-xs">{day.shipCount}</span>
+                  </div>
+                </div>
               ))
             )}
           </div>
