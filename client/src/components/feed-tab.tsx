@@ -228,10 +228,7 @@ export function FeedTab() {
                 <span className="text-xs text-muted-foreground font-mono">TOTAL SHIPS:</span>
                 <span className="text-xs font-mono">{feedItems?.filter(item => !item.isShowcase).length || 0}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-xs text-muted-foreground font-mono">SHOWCASES:</span>
-                <span className="text-xs font-mono">{showcaseProjects?.length || 0}</span>
-              </div>
+              
               <div className="flex justify-between">
                 <span className="text-xs text-muted-foreground font-mono">THIS WEEK:</span>
                 <span className="text-xs font-mono">
