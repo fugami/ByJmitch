@@ -83,7 +83,7 @@ export function FeedTab() {
             <div key={item.id} className="group">
               <div 
                 className={`flex items-center justify-between py-3 px-0 transition-colors ${
-                  item.isPrivate ? 'opacity-60' : (hasExpandableContent(item) ? 'cursor-pointer hover:bg-muted/30 rounded-sm' : '')
+                  item.isPrivate || !hasExpandableContent(item) ? 'opacity-60' : 'cursor-pointer hover:bg-muted/30 rounded-sm'
                 }`}
                 onClick={() => !item.isPrivate && hasExpandableContent(item) && toggleItem(item.id)}
                 data-testid={`feed-item-${item.id}`}
@@ -93,8 +93,7 @@ export function FeedTab() {
                     <Star className="w-4 h-4 text-amber-500 flex-shrink-0" />
                   )}
                   <span className={`font-light leading-relaxed ${
-                    item.isPrivate ? 'text-muted-foreground italic' : 
-                    (!hasExpandableContent(item) ? 'text-muted-foreground' : 'text-foreground')
+                    item.isPrivate || !hasExpandableContent(item) ? 'text-muted-foreground' : 'text-foreground'
                   }`}>
                     {item.title}
                   </span>
