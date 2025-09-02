@@ -4,8 +4,37 @@ import { Star, ChevronDown, Pencil, Code, Video, Palette } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface FeedItemProps {
-  item: FeedItem;
+  item: any; // Updated to handle Post type
 }
+
+// Helper function to generate display title
+const getDisplayTitle = (item: any) => {
+  const categories = item.categories || [];
+  const firstCategory = categories[0];
+  
+  // Special case for morning pages
+  if (firstCategory === 'morning-pages') {
+    return 'Jordan practiced morning pages.';
+  }
+  
+  // Extract original title from the prefixed title
+  let originalTitle = item.title;
+  if (item.title.startsWith('Jordan practiced ')) {
+    originalTitle = item.title.replace('Jordan practiced ', '');
+  }
+  
+  if (item.type === 'ship') {
+    // Practice posts: "Jordan practiced [category] with his [title]."
+    return firstCategory 
+      ? `Jordan practiced ${firstCategory} with his ${originalTitle}.`
+      : originalTitle;
+  } else {
+    // Showcase posts: "Jordan shipped a [category] with his [title]."
+    return firstCategory 
+      ? `Jordan shipped a ${firstCategory} with his ${originalTitle}.`
+      : originalTitle;
+  }
+};
 
 export function FeedItemComponent({ item }: FeedItemProps) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -73,7 +102,7 @@ export function FeedItemComponent({ item }: FeedItemProps) {
             )}
           </div>
           <div className="flex-1">
-            <p className="text-foreground font-medium">{item.title}</p>
+            <p className="text-foreground font-medium">{getDisplayTitle(item)}</p>
             <div className="flex items-center space-x-3 mt-2">
               <span className="text-xs text-muted-foreground">
                 {formatTimestamp(item.timestamp)}
