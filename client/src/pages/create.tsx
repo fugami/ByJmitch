@@ -424,6 +424,7 @@ export default function CreatePage() {
                     <SelectItem value="photography">PHOTOGRAPHY</SelectItem>
                     <SelectItem value="design">DESIGN</SelectItem>
                     <SelectItem value="writing">WRITING</SelectItem>
+                    <SelectItem value="morning-pages">MORNING PAGES</SelectItem>
                   </SelectContent>
                 </Select>
                 {shipForm.formState.errors.practiceType && (
