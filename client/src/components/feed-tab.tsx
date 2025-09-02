@@ -9,6 +9,41 @@ import { Star, ChevronDown, BarChart3, PieChart } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 
+// Helper function to generate display title
+const getDisplayTitle = (item: Post) => {
+  const categories = item.categories || [];
+  
+  // Special case for morning pages
+  if (categories.includes('morning-pages')) {
+    return 'Jordan practiced morning pages.';
+  }
+  
+  // Extract original title from the prefixed title
+  let originalTitle = item.title;
+  if (item.title.startsWith('Jordan practiced ')) {
+    originalTitle = item.title.replace('Jordan practiced ', '');
+  }
+  
+  if (item.type === 'ship') {
+    // Practice posts
+    if (categories.length === 0) {
+      return originalTitle;
+    } else if (categories.length === 1) {
+      return `Jordan practiced ${categories[0]} with his ${originalTitle}.`;
+    } else if (categories.length === 2) {
+      return `Jordan practiced ${categories[0]} & ${categories[1]} with his ${originalTitle}.`;
+    } else {
+      // More than 2 categories, show first two with & 
+      return `Jordan practiced ${categories[0]} & ${categories[1]} with his ${originalTitle}.`;
+    }
+  } else {
+    // Showcase posts: "Jordan shipped a [category] with his [title]."
+    return categories.length > 0 
+      ? `Jordan shipped a ${categories[0]} with his ${originalTitle}.`
+      : originalTitle;
+  }
+};
+
 export function FeedTab() {
   const [, navigate] = useLocation();
   const { data: allPosts, isLoading } = useQuery<Post[]>({
@@ -124,7 +159,7 @@ export function FeedTab() {
                   <span className={`font-light leading-relaxed ${
                     item.isPrivate || !hasExpandableContent(item) ? 'text-muted-foreground' : 'text-foreground'
                   }`}>
-                    {item.type === 'showcase' ? `Jordan shipped ${item.title}` : item.title}
+                    {getDisplayTitle(item)}
                   </span>
                 </div>
                 <div className="flex items-center space-x-3 flex-shrink-0">
