@@ -112,7 +112,7 @@ export function ShowcaseTab() {
         >
           {/* Date */}
           <div className="w-24 flex-shrink-0 mr-8">
-            <span className="text-foreground tracking-wider text-[32px] font-bold">
+            <span className="text-foreground tracking-wider font-bold text-[20px]">
               {formatDate(project.date)}
             </span>
           </div>
