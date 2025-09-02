@@ -1,236 +1,131 @@
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ShowcaseProject } from "@shared/schema";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 
 export function ShowcaseTab() {
   const { data: projects, isLoading } = useQuery<ShowcaseProject[]>({
     queryKey: ['/api/showcase-projects'],
   });
 
-  const [selectedProject, setSelectedProject] = useState<ShowcaseProject | null>(null);
-
-  const getProjectTypeColor = (type: string) => {
-    const colors: Record<string, string> = {
-      'UI/UX Design': 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
-      'Mobile App': 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
-      'Web Platform': 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200',
-      'Data Viz': 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200',
-      'Design System': 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200',
-      'EdTech': 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200'
+  const formatDate = (dateStr: string) => {
+    // Convert "Dec 2023" format to "121223" format
+    const months: Record<string, string> = {
+      'Jan': '01', 'Feb': '02', 'Mar': '03', 'Apr': '04',
+      'May': '05', 'Jun': '06', 'Jul': '07', 'Aug': '08',
+      'Sep': '09', 'Oct': '10', 'Nov': '11', 'Dec': '12'
     };
-    return colors[type] || 'bg-muted text-muted-foreground';
+    
+    const [month, year] = dateStr.split(' ');
+    const shortYear = year ? year.slice(-2) : '23';
+    const monthNum = months[month] || '01';
+    
+    return `${monthNum}${shortYear}25`;
   };
 
-  const getClientTypeColor = (type: string) => {
-    return type === 'Client' 
-      ? 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200'
-      : 'bg-gray-50 text-gray-600 dark:bg-gray-900 dark:text-gray-400';
-  };
+  // Sample additional images for the hover effect
+  const sampleImages = [
+    "https://images.unsplash.com/photo-1626785774625-0b1c2c4eab67?w=150&h=150&fit=crop",
+    "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150&h=150&fit=crop", 
+    "https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=150&h=150&fit=crop",
+    "https://images.unsplash.com/photo-1607706189992-eae578626c86?w=150&h=150&fit=crop",
+    "https://images.unsplash.com/photo-1618556450991-2f1af64e8191?w=150&h=150&fit=crop"
+  ];
 
   if (isLoading) {
     return (
-      <div>
-        <div className="space-y-12">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="space-y-4">
-              <div className="h-8 bg-muted animate-pulse rounded w-1/3"></div>
-              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                {Array.from({ length: 5 }).map((_, j) => (
-                  <div key={j} className="aspect-[4/3] bg-muted animate-pulse rounded"></div>
-                ))}
-              </div>
+      <div className="space-y-0">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div key={i} className="flex items-center py-6 border-b border-border/30">
+            <div className="w-20 h-6 bg-muted animate-pulse mr-8"></div>
+            <div className="w-16 h-16 bg-muted animate-pulse mr-8"></div>
+            <div className="flex-1">
+              <div className="h-4 bg-muted animate-pulse w-3/4"></div>
             </div>
-          ))}
-        </div>
+            <div className="w-20 h-8 bg-muted animate-pulse"></div>
+          </div>
+        ))}
       </div>
     );
   }
 
   return (
-    <div className="space-y-16">
-      {/* Projects by Category */}
+    <div className="space-y-0 font-mono">
       {projects?.map((project, index) => (
         <motion.div
           key={project.id}
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: index * 0.1 }}
+          transition={{ duration: 0.4, delay: index * 0.05 }}
           viewport={{ once: true }}
-          className="space-y-6"
+          className="group flex items-center py-8 border-b border-border/20 hover:bg-muted/5 transition-colors duration-300"
+          data-testid={`showcase-project-${project.id}`}
         >
-          {/* Project Header */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-light tracking-tight text-foreground uppercase" data-testid={`project-title-${project.id}`}>
-                {project.title}
-              </h2>
-              <button 
-                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-                onClick={() => setSelectedProject(project)}
-                data-testid={`button-view-project-${project.id}`}
-              >
-                VIEW PROJECT →
-              </button>
-            </div>
-            
-            <div className="flex items-center space-x-3">
-              <span className={`text-xs px-2 py-1 rounded ${getProjectTypeColor(project.projectType)}`}>
-                {project.projectType}
-              </span>
-              <span className={`text-xs px-2 py-1 rounded ${getClientTypeColor(project.clientType)}`}>
-                {project.clientType}
-              </span>
-              <span className="text-xs text-muted-foreground font-mono" data-testid={`project-date-${project.id}`}>
-                {project.date}
-              </span>
-              {project.duration && (
-                <span className="text-xs text-muted-foreground">
-                  • {project.duration}
-                </span>
-              )}
-            </div>
+          {/* Date */}
+          <div className="w-24 flex-shrink-0 mr-8">
+            <span className="text-sm text-foreground font-light tracking-wider">
+              {formatDate(project.date)}
+            </span>
           </div>
 
-          {/* Project Images Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
-            {/* Main project image */}
-            {project.imageUrl && (
-              <motion.div
-                className="col-span-2 md:col-span-2 lg:col-span-2 aspect-[4/3] group cursor-pointer"
-                whileHover={{ scale: 1.02 }}
-                onClick={() => setSelectedProject(project)}
-                data-testid={`project-main-image-${project.id}`}
-              >
-                <img 
-                  src={project.imageUrl}
-                  alt={project.title}
-                  className="w-full h-full object-cover bg-muted group-hover:brightness-110 transition-all duration-300"
-                />
-              </motion.div>
-            )}
-            
-            {/* Additional placeholder images */}
-            {Array.from({ length: project.imageUrl ? 3 : 5 }).map((_, i) => (
-              <motion.div
-                key={i}
-                className="aspect-[4/3] bg-muted group cursor-pointer"
-                whileHover={{ scale: 1.02 }}
-                onClick={() => setSelectedProject(project)}
-                data-testid={`project-image-${project.id}-${i}`}
-              >
-                <div className="w-full h-full flex items-center justify-center text-muted-foreground/50 text-xs">
-                  {i + (project.imageUrl ? 2 : 1)}
+          {/* Images */}
+          <div className="w-16 h-16 flex-shrink-0 mr-8 relative overflow-hidden">
+            {/* Default image - grayscale and compressed */}
+            <motion.div
+              className="absolute inset-0"
+              initial={false}
+              animate={{
+                x: 0,
+                width: "100%"
+              }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
+            >
+              <img 
+                src={project.imageUrl || sampleImages[index % sampleImages.length]}
+                alt={project.title}
+                className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300"
+              />
+            </motion.div>
+
+            {/* Expanded images on hover */}
+            <motion.div
+              className="absolute inset-0 flex opacity-0 group-hover:opacity-100"
+              initial={false}
+              animate={{
+                x: 0,
+                width: "400%"
+              }}
+              transition={{ duration: 0.3, ease: "easeOut", delay: 0.1 }}
+            >
+              {sampleImages.slice(0, 4).map((img, i) => (
+                <div key={i} className="w-1/4 h-full flex-shrink-0">
+                  <img 
+                    src={img}
+                    alt={`${project.title} preview ${i + 1}`}
+                    className="w-full h-full object-cover"
+                  />
                 </div>
-              </motion.div>
-            ))}
+              ))}
+            </motion.div>
+          </div>
+
+          {/* Project Title */}
+          <div className="flex-1 min-w-0 mr-8">
+            <h3 className="text-sm text-foreground font-light tracking-wide uppercase leading-tight" data-testid={`project-title-${project.id}`}>
+              {project.title}
+            </h3>
+          </div>
+
+          {/* Action Button */}
+          <div className="flex-shrink-0">
+            <button 
+              className="px-4 py-2 border border-border text-xs text-muted-foreground hover:text-foreground hover:border-foreground transition-colors duration-200 font-light tracking-wide uppercase"
+              data-testid={`button-view-project-${project.id}`}
+            >
+              VIEW
+            </button>
           </div>
         </motion.div>
       ))}
-
-      {/* Project Detail Modal */}
-      <AnimatePresence>
-        {selectedProject && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4"
-            onClick={() => setSelectedProject(null)}
-          >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-background max-w-4xl w-full max-h-[90vh] overflow-y-auto rounded-lg"
-              onClick={(e) => e.stopPropagation()}
-              data-testid={`project-modal-${selectedProject.id}`}
-            >
-              {selectedProject.imageUrl && (
-                <img 
-                  src={selectedProject.imageUrl}
-                  alt={selectedProject.title}
-                  className="w-full h-64 md:h-80 object-cover"
-                />
-              )}
-              
-              <div className="p-8 space-y-6">
-                <div className="space-y-4">
-                  <h3 className="text-3xl font-light text-foreground">{selectedProject.title}</h3>
-                  <p className="text-muted-foreground leading-relaxed text-lg">
-                    {selectedProject.description}
-                  </p>
-                </div>
-
-                <div className="grid md:grid-cols-2 gap-8">
-                  <div className="space-y-4">
-                    <div>
-                      <h4 className="text-sm font-medium text-foreground mb-2">Project Type</h4>
-                      <span className={`text-sm px-3 py-1 rounded ${getProjectTypeColor(selectedProject.projectType)}`}>
-                        {selectedProject.projectType}
-                      </span>
-                    </div>
-                    
-                    <div>
-                      <h4 className="text-sm font-medium text-foreground mb-2">Client</h4>
-                      <span className={`text-sm px-3 py-1 rounded ${getClientTypeColor(selectedProject.clientType)}`}>
-                        {selectedProject.clientType}
-                      </span>
-                    </div>
-
-                    <div>
-                      <h4 className="text-sm font-medium text-foreground mb-2">Timeline</h4>
-                      <p className="text-sm text-muted-foreground">
-                        {selectedProject.date}
-                        {selectedProject.duration && ` • ${selectedProject.duration}`}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-4">
-                    {selectedProject.tools && (
-                      <div>
-                        <h4 className="text-sm font-medium text-foreground mb-2">Tools & Technologies</h4>
-                        <p className="text-sm text-muted-foreground">{selectedProject.tools}</p>
-                      </div>
-                    )}
-
-                    {selectedProject.stats && (
-                      <div>
-                        <h4 className="text-sm font-medium text-foreground mb-2">Project Stats</h4>
-                        <div className="space-y-2">
-                          {selectedProject.stats.downloads && (
-                            <div className="flex justify-between">
-                              <span className="text-sm text-muted-foreground">Downloads</span>
-                              <span className="text-sm font-medium">{selectedProject.stats.downloads}</span>
-                            </div>
-                          )}
-                          {selectedProject.stats.rating && (
-                            <div className="flex justify-between">
-                              <span className="text-sm text-muted-foreground">Rating</span>
-                              <span className="text-sm font-medium">{selectedProject.stats.rating} ★</span>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="pt-6 border-t border-border">
-                  <button 
-                    className="bg-primary text-primary-foreground px-6 py-3 rounded font-medium hover:bg-primary/90 transition-colors"
-                    onClick={() => setSelectedProject(null)}
-                    data-testid="button-close-modal"
-                  >
-                    Close
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }
