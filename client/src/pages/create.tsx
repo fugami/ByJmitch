@@ -501,7 +501,8 @@ export default function CreatePage() {
                 <div className="flex items-center space-x-2">
                   <Switch
                     id="ship-private"
-                    {...shipForm.register("isPrivate")}
+                    checked={shipForm.watch("isPrivate")}
+                    onCheckedChange={(checked) => shipForm.setValue("isPrivate", checked)}
                     data-testid="switch-ship-private"
                   />
                   <Label htmlFor="ship-private" className="text-sm text-muted-foreground font-mono uppercase">
