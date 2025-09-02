@@ -7,11 +7,15 @@ export interface IStorage {
   // Feed Items
   getFeedItems(): Promise<FeedItem[]>;
   createFeedItem(item: InsertFeedItem): Promise<FeedItem>;
+  updateFeedItem(id: string, item: Partial<InsertFeedItem>): Promise<FeedItem | null>;
+  deleteFeedItem(id: string): Promise<boolean>;
   
   // Showcase Projects
   getShowcaseProjects(): Promise<ShowcaseProject[]>;
   getShowcaseProjectById(id: string): Promise<ShowcaseProject | null>;
   createShowcaseProject(project: InsertShowcaseProject): Promise<ShowcaseProject>;
+  updateShowcaseProject(id: string, project: Partial<InsertShowcaseProject>): Promise<ShowcaseProject | null>;
+  deleteShowcaseProject(id: string): Promise<boolean>;
   
   // Activity Data
   getActivityData(): Promise<ActivityData[]>;
@@ -52,6 +56,26 @@ export class DatabaseStorage implements IStorage {
     return feedItem;
   }
 
+  async updateFeedItem(id: string, item: Partial<InsertFeedItem>): Promise<FeedItem | null> {
+    const updateData = {
+      ...item,
+      imageUrls: item.imageUrls as string[] | null
+    };
+    const [updatedItem] = await db
+      .update(feedItems)
+      .set(updateData)
+      .where(eq(feedItems.id, id))
+      .returning();
+    return updatedItem || null;
+  }
+
+  async deleteFeedItem(id: string): Promise<boolean> {
+    const result = await db
+      .delete(feedItems)
+      .where(eq(feedItems.id, id));
+    return true; // Drizzle doesn't return count, assume success if no error
+  }
+
   async getShowcaseProjects(): Promise<ShowcaseProject[]> {
     return await db.select().from(showcaseProjects).orderBy(desc(showcaseProjects.date));
   }
@@ -71,6 +95,26 @@ export class DatabaseStorage implements IStorage {
       .values([insertData])
       .returning();
     return showcaseProject;
+  }
+
+  async updateShowcaseProject(id: string, project: Partial<InsertShowcaseProject>): Promise<ShowcaseProject | null> {
+    const updateData = {
+      ...project,
+      imageUrls: project.imageUrls as string[] | null
+    };
+    const [updatedProject] = await db
+      .update(showcaseProjects)
+      .set(updateData)
+      .where(eq(showcaseProjects.id, id))
+      .returning();
+    return updatedProject || null;
+  }
+
+  async deleteShowcaseProject(id: string): Promise<boolean> {
+    const result = await db
+      .delete(showcaseProjects)
+      .where(eq(showcaseProjects.id, id));
+    return true; // Drizzle doesn't return count, assume success if no error
   }
 
   async getActivityData(): Promise<ActivityData[]> {
@@ -412,6 +456,32 @@ export class MemStorage implements IStorage {
     } else {
       return this.createActivityData({ date, shipCount });
     }
+  }
+
+  async updateFeedItem(id: string, item: Partial<InsertFeedItem>): Promise<FeedItem | null> {
+    const existing = this.feedItems.get(id);
+    if (!existing) return null;
+    
+    const updated = { ...existing, ...item };
+    this.feedItems.set(id, updated);
+    return updated;
+  }
+
+  async deleteFeedItem(id: string): Promise<boolean> {
+    return this.feedItems.delete(id);
+  }
+
+  async updateShowcaseProject(id: string, project: Partial<InsertShowcaseProject>): Promise<ShowcaseProject | null> {
+    const existing = this.showcaseProjects.get(id);
+    if (!existing) return null;
+    
+    const updated = { ...existing, ...project };
+    this.showcaseProjects.set(id, updated);
+    return updated;
+  }
+
+  async deleteShowcaseProject(id: string): Promise<boolean> {
+    return this.showcaseProjects.delete(id);
   }
 }
 

@@ -39,17 +39,29 @@ export default function Home() {
               SHOWCASE
             </button>
             </nav>
-            <Link href="/create">
-              <Button 
-                variant="outline"
-                size="sm"
-                className="font-bold uppercase tracking-wide edgy-border"
-                data-testid="button-create"
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                CREATE
-              </Button>
-            </Link>
+            <div className="flex gap-3">
+              <Link href="/admin">
+                <Button 
+                  variant="outline"
+                  size="sm"
+                  className="font-bold uppercase tracking-wide edgy-border"
+                  data-testid="button-admin"
+                >
+                  ADMIN
+                </Button>
+              </Link>
+              <Link href="/create">
+                <Button 
+                  variant="outline"
+                  size="sm"
+                  className="font-bold uppercase tracking-wide edgy-border"
+                  data-testid="button-create"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  CREATE
+                </Button>
+              </Link>
+            </div>
           </div>
         </div>
       </div>

@@ -30,6 +30,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put("/api/feed-items/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const validatedData = insertFeedItemSchema.partial().parse(req.body);
+      const feedItem = await storage.updateFeedItem(id, validatedData);
+      if (!feedItem) {
+        return res.status(404).json({ message: "Feed item not found" });
+      }
+      res.json(feedItem);
+    } catch (error) {
+      console.error("Error updating feed item:", error);
+      res.status(400).json({ message: "Invalid feed item data" });
+    }
+  });
+
+  app.delete("/api/feed-items/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deleteFeedItem(id);
+      if (!success) {
+        return res.status(404).json({ message: "Feed item not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting feed item:", error);
+      res.status(500).json({ message: "Failed to delete feed item" });
+    }
+  });
+
   // Showcase Projects
   app.get("/api/showcase-projects", async (req, res) => {
     try {
@@ -64,6 +93,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error creating showcase project:", error);
       res.status(400).json({ message: "Invalid showcase project data" });
+    }
+  });
+
+  app.put("/api/showcase-projects/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const validatedData = insertShowcaseProjectSchema.partial().parse(req.body);
+      const project = await storage.updateShowcaseProject(id, validatedData);
+      if (!project) {
+        return res.status(404).json({ message: "Showcase project not found" });
+      }
+      res.json(project);
+    } catch (error) {
+      console.error("Error updating showcase project:", error);
+      res.status(400).json({ message: "Invalid showcase project data" });
+    }
+  });
+
+  app.delete("/api/showcase-projects/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deleteShowcaseProject(id);
+      if (!success) {
+        return res.status(404).json({ message: "Showcase project not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting showcase project:", error);
+      res.status(500).json({ message: "Failed to delete showcase project" });
     }
   });
 
