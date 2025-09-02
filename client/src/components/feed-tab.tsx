@@ -93,7 +93,8 @@ export function FeedTab() {
                     <Star className="w-4 h-4 text-amber-500 flex-shrink-0" />
                   )}
                   <span className={`font-light leading-relaxed ${
-                    item.isPrivate ? 'text-muted-foreground italic' : 'text-foreground'
+                    item.isPrivate ? 'text-muted-foreground italic' : 
+                    (!hasExpandableContent(item) ? 'text-muted-foreground' : 'text-foreground')
                   }`}>
                     {item.title}
                   </span>
