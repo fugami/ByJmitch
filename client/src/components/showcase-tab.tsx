@@ -8,18 +8,30 @@ export function ShowcaseTab() {
   });
 
   const formatDate = (dateStr: string) => {
-    // Convert "Dec 2023" format to "121223" format
-    const months: Record<string, string> = {
-      'Jan': '01', 'Feb': '02', 'Mar': '03', 'Apr': '04',
-      'May': '05', 'Jun': '06', 'Jul': '07', 'Aug': '08',
-      'Sep': '09', 'Oct': '10', 'Nov': '11', 'Dec': '12'
-    };
+    // Handle both "Dec 2023" format and ISO date format
+    let date: Date;
     
-    const [month, year] = dateStr.split(' ');
-    const shortYear = year ? year.slice(-2) : '23';
-    const monthNum = months[month] || '01';
+    if (dateStr.includes('-')) {
+      // ISO date format (YYYY-MM-DD)
+      date = new Date(dateStr);
+    } else {
+      // "Dec 2023" format
+      const months: Record<string, string> = {
+        'Jan': '01', 'Feb': '02', 'Mar': '03', 'Apr': '04',
+        'May': '05', 'Jun': '06', 'Jul': '07', 'Aug': '08',
+        'Sep': '09', 'Oct': '10', 'Nov': '11', 'Dec': '12'
+      };
+      
+      const [month, year] = dateStr.split(' ');
+      const monthNum = months[month] || '01';
+      date = new Date(`${year}-${monthNum}-01`);
+    }
     
-    return `${monthNum}${shortYear}25`;
+    const year = date.getFullYear().toString().slice(-2);
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const day = date.getDate().toString().padStart(2, '0');
+    
+    return `${year}.${month}.${day}`;
   };
 
   // Project-specific preview images

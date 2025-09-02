@@ -17,10 +17,16 @@ export default function CreatePage() {
   const queryClient = useQueryClient();
 
   // Ship form
-  const shipForm = useForm({
+  const shipForm = useForm<{
+    title: string;
+    description: string;
+    practiceType: string;
+    isPrivate: boolean;
+  }>({
     defaultValues: {
       title: "",
       description: "",
+      practiceType: "",
       isPrivate: false,
     },
   });
@@ -57,10 +63,27 @@ export default function CreatePage() {
   });
 
   const onSubmitShip = (data: any) => {
+    // Validate required fields
+    if (!data.practiceType) {
+      shipForm.setError("practiceType", { type: "required", message: "Practice type is required" });
+      return;
+    }
+
+    // Generate the proper feed message based on practice type
+    const practiceTypeMessages: Record<string, string> = {
+      writing: "wrote",
+      video: "created a video for",
+      photography: "photographed",
+      design: "designed"
+    };
+
+    const verb = practiceTypeMessages[data.practiceType] || "worked on";
+    const title = `Jordan ${verb} ${data.title}`;
+
     const cleanData = {
-      title: data.title,
+      title: title,
       description: data.description || undefined,
-      category: "Ship",
+      category: data.practiceType,
       isShowcase: false,
       isPrivate: data.isPrivate || false,
     };
@@ -186,6 +209,31 @@ export default function CreatePage() {
                   rows={3}
                   data-testid="input-ship-description"
                 />
+              </div>
+
+              <div>
+                <Label htmlFor="ship-practice-type" className="text-sm font-bold text-primary uppercase tracking-wide">
+                  PRACTICE TYPE *
+                </Label>
+                <Select onValueChange={(value) => {
+                  shipForm.setValue("practiceType", value);
+                  shipForm.trigger("practiceType");
+                }}>
+                  <SelectTrigger className="mt-1 edgy-border" data-testid="select-ship-practice-type">
+                    <SelectValue placeholder="Select practice type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="video">VIDEO</SelectItem>
+                    <SelectItem value="photography">PHOTOGRAPHY</SelectItem>
+                    <SelectItem value="design">DESIGN</SelectItem>
+                    <SelectItem value="writing">WRITING</SelectItem>
+                  </SelectContent>
+                </Select>
+                {shipForm.formState.errors.practiceType && (
+                  <p className="text-sm text-destructive mt-1">
+                    Practice type is required
+                  </p>
+                )}
               </div>
 
               <div>
@@ -315,15 +363,30 @@ export default function CreatePage() {
 
               <div>
                 <Label htmlFor="showcase-image" className="text-sm font-bold text-primary uppercase tracking-wide">
-                  IMAGE URL
+                  IMAGE (OPTIONAL)
                 </Label>
-                <Input
-                  id="showcase-image"
-                  {...showcaseForm.register("imageUrl")}
-                  placeholder="https://example.com/image.jpg"
-                  className="mt-1 edgy-border"
-                  data-testid="input-showcase-image"
-                />
+                <div className="mt-1 border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-accent transition-colors edgy-border">
+                  <Input
+                    id="showcase-image"
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    data-testid="input-showcase-image"
+                  />
+                  <label htmlFor="showcase-image" className="cursor-pointer">
+                    <div className="space-y-2">
+                      <div className="text-muted-foreground">
+                        <svg className="mx-auto h-12 w-12" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                          <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </div>
+                      <div className="text-sm">
+                        <span className="font-semibold text-primary">Click to upload</span> or drag and drop
+                      </div>
+                      <p className="text-xs text-muted-foreground font-mono">PNG, JPG, GIF up to 10MB</p>
+                    </div>
+                  </label>
+                </div>
               </div>
             </div>
 

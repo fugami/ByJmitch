@@ -10,57 +10,12 @@ export default function Home() {
 
   return (
     <div className="bg-background text-foreground min-h-screen">
-      {/* Header */}
-      <header className="border-b border-border bg-background/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center space-x-4">
-              <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
-                <span className="text-primary-foreground font-semibold text-lg">J</span>
-              </div>
-              <div>
-                <h1 className="text-xl font-bold tracking-wider uppercase">JORDAN Mitchell</h1>
-                <p className="text-sm text-accent font-creative">CREATIVE DIRECTOR</p>
-              </div>
-            </div>
-            <div className="flex items-center space-x-4">
-              <Link href="/create">
-                <Button 
-                  variant="outline"
-                  size="sm"
-                  className="font-bold uppercase tracking-wide edgy-border"
-                  data-testid="button-create"
-                >
-                  <Plus className="w-4 h-4 mr-2" />
-                  CREATE
-                </Button>
-              </Link>
-              <button 
-                className="text-muted-foreground hover:text-foreground transition-colors"
-                data-testid="link-github"
-              >
-                <Github className="h-5 w-5" />
-              </button>
-              <button 
-                className="text-muted-foreground hover:text-foreground transition-colors"
-                data-testid="link-twitter"
-              >
-                <Twitter className="h-5 w-5" />
-              </button>
-              <button 
-                className="text-muted-foreground hover:text-foreground transition-colors"
-                data-testid="link-linkedin"
-              >
-                <Linkedin className="h-5 w-5" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
+
       {/* Tab Navigation */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
         <div className="border-b border-border">
-          <nav className="flex space-x-8">
+          <div className="flex items-center justify-between mb-4">
+            <nav className="flex space-x-8">
             <button
               onClick={() => setActiveTab('feed')}
               className={`py-4 px-1 border-b-2 font-bold text-sm transition-colors uppercase tracking-wider ${
@@ -83,7 +38,19 @@ export default function Home() {
             >
               SHOWCASE
             </button>
-          </nav>
+            </nav>
+            <Link href="/create">
+              <Button 
+                variant="outline"
+                size="sm"
+                className="font-bold uppercase tracking-wide edgy-border"
+                data-testid="button-create"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                CREATE
+              </Button>
+            </Link>
+          </div>
         </div>
       </div>
       {/* Tab Content */}
@@ -95,13 +62,19 @@ export default function Home() {
       <footer className="border-t border-border mt-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex items-center justify-between">
-            <p className="text-muted-foreground text-sm">© 2023 Jordan Williams. All rights reserved.</p>
+            <p className="text-muted-foreground text-sm">© 2025 Jordan Mitchell. All rights reserved.</p>
             <div className="flex items-center space-x-4">
-              <a href="#" className="text-muted-foreground hover:text-foreground transition-colors text-sm">
-                Terms
+              <a href="https://instagram.com/byjmitch" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground transition-colors text-sm">
+                Instagram
               </a>
-              <a href="#" className="text-muted-foreground hover:text-foreground transition-colors text-sm">
-                Contact
+              <a href="https://x.com/byjmitch" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground transition-colors text-sm">
+                X
+              </a>
+              <a href="https://linkedin.com/in/byjmitch" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground transition-colors text-sm">
+                LinkedIn
+              </a>
+              <a href="https://byjmitch.substack.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground transition-colors text-sm">
+                Substack
               </a>
             </div>
           </div>
