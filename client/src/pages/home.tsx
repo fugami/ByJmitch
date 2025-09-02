@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { Link } from "wouter";
 import { FeedTab } from "@/components/feed-tab";
 import { ShowcaseTab } from "@/components/showcase-tab";
-import { Github, Twitter, Linkedin } from "lucide-react";
+import { Github, Twitter, Linkedin, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState<'feed' | 'showcase'>('feed');
@@ -22,6 +24,17 @@ export default function Home() {
               </div>
             </div>
             <div className="flex items-center space-x-4">
+              <Link href="/create">
+                <Button 
+                  variant="outline"
+                  size="sm"
+                  className="font-bold uppercase tracking-wide edgy-border"
+                  data-testid="button-create"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  CREATE
+                </Button>
+              </Link>
               <button 
                 className="text-muted-foreground hover:text-foreground transition-colors"
                 data-testid="link-github"

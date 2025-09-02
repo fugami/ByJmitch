@@ -175,9 +175,15 @@ export class MemStorage implements IStorage {
     sampleFeedItems.forEach(item => {
       const id = randomUUID();
       const feedItem: FeedItem = {
-        ...item,
         id,
-        timestamp: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000)
+        title: item.title,
+        description: item.description ?? null,
+        category: item.category ?? "General",
+        isShowcase: item.isShowcase ?? false,
+        isPrivate: item.isPrivate ?? false,
+        imageUrl: item.imageUrl ?? null,
+        timestamp: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000),
+        details: item.details ?? {}
       };
       this.feedItems.set(id, feedItem);
     });
@@ -185,8 +191,16 @@ export class MemStorage implements IStorage {
     sampleProjects.forEach(project => {
       const id = randomUUID();
       const showcaseProject: ShowcaseProject = {
-        ...project,
-        id
+        id,
+        title: project.title,
+        description: project.description,
+        projectType: project.projectType,
+        clientType: project.clientType,
+        date: project.date,
+        duration: project.duration ?? null,
+        imageUrl: project.imageUrl ?? null,
+        tools: project.tools ?? null,
+        stats: project.stats ?? {}
       };
       this.showcaseProjects.set(id, showcaseProject);
     });
@@ -219,11 +233,33 @@ export class MemStorage implements IStorage {
   async createFeedItem(insertItem: InsertFeedItem): Promise<FeedItem> {
     const id = randomUUID();
     const feedItem: FeedItem = {
-      ...insertItem,
       id,
-      timestamp: new Date()
+      title: insertItem.title,
+      description: insertItem.description ?? null,
+      category: insertItem.category ?? "General",
+      isShowcase: insertItem.isShowcase ?? false,
+      isPrivate: insertItem.isPrivate ?? false,
+      imageUrl: insertItem.imageUrl ?? null,
+      timestamp: new Date(),
+      details: insertItem.details ?? {}
     };
     this.feedItems.set(id, feedItem);
+    
+    // Update activity data when creating a ship
+    const today = new Date().toISOString().split('T')[0];
+    const existing = this.activityData.get(today);
+    if (existing) {
+      existing.shipCount += 1;
+      this.activityData.set(today, existing);
+    } else {
+      const activityData: ActivityData = {
+        id: randomUUID(),
+        date: today,
+        shipCount: 1
+      };
+      this.activityData.set(today, activityData);
+    }
+    
     return feedItem;
   }
 
@@ -234,8 +270,16 @@ export class MemStorage implements IStorage {
   async createShowcaseProject(insertProject: InsertShowcaseProject): Promise<ShowcaseProject> {
     const id = randomUUID();
     const showcaseProject: ShowcaseProject = {
-      ...insertProject,
-      id
+      id,
+      title: insertProject.title,
+      description: insertProject.description,
+      projectType: insertProject.projectType,
+      clientType: insertProject.clientType,
+      date: insertProject.date,
+      duration: insertProject.duration ?? null,
+      imageUrl: insertProject.imageUrl ?? null,
+      tools: insertProject.tools ?? null,
+      stats: insertProject.stats ?? {}
     };
     this.showcaseProjects.set(id, showcaseProject);
     return showcaseProject;
@@ -248,8 +292,9 @@ export class MemStorage implements IStorage {
   async createActivityData(insertData: InsertActivityData): Promise<ActivityData> {
     const id = randomUUID();
     const activityData: ActivityData = {
-      ...insertData,
-      id
+      id,
+      date: insertData.date,
+      shipCount: insertData.shipCount ?? 0
     };
     this.activityData.set(insertData.date, activityData);
     return activityData;
