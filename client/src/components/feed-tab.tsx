@@ -166,7 +166,7 @@ export function FeedTab() {
                                   key={index}
                                   src={imageUrl} 
                                   alt={`${item.title} image ${index + 1}`}
-                                  className="w-full h-48 object-cover rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
+                                  className="w-full h-48 object-cover rounded-lg border border-border cursor-pointer hover:opacity-90 transition-opacity"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     openGallery(item, index);
@@ -179,7 +179,7 @@ export function FeedTab() {
                             <img 
                               src={item.imageUrl} 
                               alt={item.title}
-                              className="w-full max-w-md h-48 object-cover rounded-lg mb-3 cursor-pointer hover:opacity-90 transition-opacity"
+                              className="w-full max-w-md h-48 object-cover rounded-lg border border-border mb-3 cursor-pointer hover:opacity-90 transition-opacity"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 openGallery(item, 0);
@@ -207,7 +207,7 @@ export function FeedTab() {
                                   key={index}
                                   src={imageUrl} 
                                   alt={`${item.title} image ${index + 1}`}
-                                  className="w-full h-48 object-cover rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
+                                  className="w-full h-48 object-cover rounded-lg border border-border cursor-pointer hover:opacity-90 transition-opacity"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     openGallery(item, index);
@@ -220,7 +220,7 @@ export function FeedTab() {
                             <img 
                               src={item.imageUrl} 
                               alt={item.title}
-                              className="w-full max-w-md h-48 object-cover rounded-lg mb-3 cursor-pointer hover:opacity-90 transition-opacity"
+                              className="w-full max-w-md h-48 object-cover rounded-lg border border-border mb-3 cursor-pointer hover:opacity-90 transition-opacity"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 openGallery(item, 0);
