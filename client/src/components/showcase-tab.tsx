@@ -105,54 +105,30 @@ export function ShowcaseTab() {
             </span>
           </div>
 
-          {/* Images */}
-          <div className="w-16 h-16 flex-shrink-0 mr-8 relative overflow-hidden">
+          {/* Images - Show all preview images by default */}
+          <div className="flex-shrink-0 mr-8 relative">
             {(() => {
               const projectImages = getProjectImages(project, index);
-              const imageCount = projectImages.length;
               
               return (
-                <>
-                  {/* Default state - single grayscale image */}
-                  <motion.div
-                    className="absolute inset-0 group-hover:opacity-0"
-                    transition={{ duration: 0.2 }}
-                  >
-                    <img 
-                      src={project.imageUrl || projectImages[0]}
-                      alt=""
-                      className="w-full h-full object-cover grayscale select-none pointer-events-none"
-                      draggable={false}
-                    />
-                  </motion.div>
-
-                  {/* Expanded images on hover */}
-                  <motion.div
-                    className="absolute inset-0 flex opacity-0 group-hover:opacity-100"
-                    style={{ width: `${imageCount * 100}%` }}
-                    animate={{ 
-                      x: 0
-                    }}
-                    transition={{ duration: 0.3, ease: "easeOut" }}
-                  >
-                    {projectImages.map((img, i) => (
-                      <div key={i} className="h-full flex-shrink-0" style={{ width: `${100 / imageCount}%` }}>
-                        <img 
-                          src={img}
-                          alt=""
-                          className="w-full h-full object-cover select-none pointer-events-none"
-                          draggable={false}
-                        />
-                      </div>
-                    ))}
-                  </motion.div>
-                </>
+                <div className="flex space-x-1">
+                  {projectImages.map((img, i) => (
+                    <div key={i} className="w-16 h-16 overflow-hidden">
+                      <img 
+                        src={img}
+                        alt=""
+                        className="w-full h-full object-cover grayscale group-hover:grayscale-0 select-none pointer-events-none transition-all duration-300"
+                        draggable={false}
+                      />
+                    </div>
+                  ))}
+                </div>
               );
             })()}
           </div>
 
-          {/* Project Title */}
-          <div className="flex-1 min-w-0 mr-8">
+          {/* Project Title - Right Justified */}
+          <div className="flex-1 min-w-0 mr-8 text-right">
             <h3 className="text-sm text-foreground font-light tracking-wide uppercase leading-tight" data-testid={`project-title-${project.id}`}>
               {project.title}
             </h3>
