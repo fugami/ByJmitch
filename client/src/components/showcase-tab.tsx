@@ -143,7 +143,7 @@ export function ShowcaseTab() {
             
             {/* Project Type */}
             <div className="text-xs text-accent font-mono tracking-wider uppercase">
-              {project.projectType}
+              {project.category}
             </div>
             
             {/* Action Button */}

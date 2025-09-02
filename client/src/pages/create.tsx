@@ -45,7 +45,7 @@ export default function CreatePage() {
     defaultValues: {
       title: "",
       description: "",
-      projectType: "",
+      category: "",
       date: "",
       imageUrl: "",
     },
@@ -87,7 +87,7 @@ export default function CreatePage() {
         transcript,
         projectData: {
           title: showcaseForm.watch('title'),
-          projectType: showcaseForm.watch('projectType'),
+          category: showcaseForm.watch('category'),
           date: showcaseForm.watch('date'),
           clientType: "Personal"
         }
@@ -185,8 +185,8 @@ export default function CreatePage() {
     showcaseForm.clearErrors("root");
     
     // Validate required fields
-    if (!data.projectType) {
-      showcaseForm.setError("projectType", { type: "required", message: "Project type is required" });
+    if (!data.category) {
+      showcaseForm.setError("category", { type: "required", message: "Project type is required" });
       return;
     }
 
@@ -574,7 +574,7 @@ export default function CreatePage() {
                     }}
                     projectData={{
                       title: showcaseForm.watch('title'),
-                      projectType: showcaseForm.watch('projectType'),
+                      category: showcaseForm.watch('category'),
                       date: showcaseForm.watch('date'),
                       clientType: "Personal"
                     }}
@@ -659,10 +659,10 @@ export default function CreatePage() {
                   PROJECT TYPE *
                 </Label>
                 <Select onValueChange={(value) => {
-                  showcaseForm.setValue("projectType", value);
-                  showcaseForm.clearErrors("projectType"); // Clear any existing errors
+                  showcaseForm.setValue("category", value);
+                  showcaseForm.clearErrors("category"); // Clear any existing errors
                   showcaseForm.clearErrors("root"); // Clear root errors too
-                  showcaseForm.trigger("projectType"); // Trigger validation
+                  showcaseForm.trigger("category"); // Trigger validation
                 }}>
                   <SelectTrigger className="mt-1 edgy-border" data-testid="select-showcase-type">
                     <SelectValue placeholder="Select type" />
@@ -674,7 +674,7 @@ export default function CreatePage() {
                     <SelectItem value="writing">WRITING</SelectItem>
                   </SelectContent>
                 </Select>
-                {showcaseForm.formState.errors.projectType && (
+                {showcaseForm.formState.errors.category && (
                   <p className="text-sm text-destructive mt-1">
                     Project type is required
                   </p>

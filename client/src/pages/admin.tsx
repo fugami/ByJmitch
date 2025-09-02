@@ -271,12 +271,12 @@ export function AdminPage() {
                     <Label>Project Type</Label>
                     {editingShowcase === project.id ? (
                       <Input
-                        value={editData.projectType || ''}
-                        onChange={(e) => setEditData({...editData, projectType: e.target.value})}
+                        value={editData.category || ''}
+                        onChange={(e) => setEditData({...editData, category: e.target.value})}
                         data-testid={`input-type-${project.id}`}
                       />
                     ) : (
-                      <p className="text-sm text-muted-foreground">{project.projectType}</p>
+                      <p className="text-sm text-muted-foreground">{project.category}</p>
                     )}
                   </div>
                   <div>

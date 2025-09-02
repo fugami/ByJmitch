@@ -137,7 +137,7 @@ export default function ProjectDetail() {
               </div>
             )}
             <div className="px-3 py-1 bg-gray-800 rounded-full text-xs font-medium">
-              {project.projectType}
+              {project.category}
             </div>
             <div className="px-3 py-1 bg-gray-800 rounded-full text-xs font-medium">
               {project.clientType}
