@@ -14,8 +14,9 @@ import { apiRequest } from "@/lib/queryClient";
 export default function CreatePage() {
   const [, navigate] = useLocation();
   const [contentType, setContentType] = useState<"ship" | "showcase">("ship");
-  const [shipImageFile, setShipImageFile] = useState<File | null>(null);
-  const [showcaseImageFile, setShowcaseImageFile] = useState<File | null>(null);
+  const [shipImageFiles, setShipImageFiles] = useState<File[]>([]);
+  const [showcaseImageFiles, setShowcaseImageFiles] = useState<File[]>([]);
+  const [dragOver, setDragOver] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
   // Ship form
@@ -50,7 +51,7 @@ export default function CreatePage() {
       queryClient.invalidateQueries({ queryKey: ['/api/feed-items'] });
       queryClient.invalidateQueries({ queryKey: ['/api/activity-data'] });
       shipForm.reset();
-      setShipImageFile(null);
+      setShipImageFiles([]);
       navigate('/');
     },
   });
@@ -61,7 +62,7 @@ export default function CreatePage() {
       queryClient.invalidateQueries({ queryKey: ['/api/showcase-projects'] });
       queryClient.invalidateQueries({ queryKey: ['/api/feed-items'] });
       showcaseForm.reset();
-      setShowcaseImageFile(null);
+      setShowcaseImageFiles([]);
       navigate('/');
     },
   });
@@ -75,44 +76,48 @@ export default function CreatePage() {
 
     const title = `Jordan practiced ${data.title}`;
 
-    let imageUrl = undefined;
-    if (shipImageFile) {
-      // Compress and convert file to data URL
-      imageUrl = await new Promise<string>((resolve) => {
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        const img = new Image();
-        
-        img.onload = () => {
-          // Calculate new dimensions (max 800px width)
-          const maxWidth = 800;
-          const maxHeight = 600;
-          let { width, height } = img;
-          
-          if (width > maxWidth) {
-            height = (height * maxWidth) / width;
-            width = maxWidth;
-          }
-          if (height > maxHeight) {
-            width = (width * maxHeight) / height;
-            height = maxHeight;
-          }
-          
-          canvas.width = width;
-          canvas.height = height;
-          ctx?.drawImage(img, 0, 0, width, height);
-          
-          // Convert to compressed data URL
-          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
-          resolve(compressedDataUrl);
-        };
-        
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          img.src = e.target?.result as string;
-        };
-        reader.readAsDataURL(shipImageFile);
-      });
+    let imageUrls: string[] = [];
+    if (shipImageFiles.length > 0) {
+      // Process all images
+      imageUrls = await Promise.all(
+        shipImageFiles.map(file => 
+          new Promise<string>((resolve) => {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            
+            img.onload = () => {
+              // Calculate new dimensions (max 800px width)
+              const maxWidth = 800;
+              const maxHeight = 600;
+              let { width, height } = img;
+              
+              if (width > maxWidth) {
+                height = (height * maxWidth) / width;
+                width = maxWidth;
+              }
+              if (height > maxHeight) {
+                width = (width * maxHeight) / height;
+                height = maxHeight;
+              }
+              
+              canvas.width = width;
+              canvas.height = height;
+              ctx?.drawImage(img, 0, 0, width, height);
+              
+              // Convert to compressed data URL
+              const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+              resolve(compressedDataUrl);
+            };
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+              img.src = e.target?.result as string;
+            };
+            reader.readAsDataURL(file);
+          })
+        )
+      );
     }
 
     const cleanData = {
@@ -121,7 +126,8 @@ export default function CreatePage() {
       category: data.practiceType,
       isShowcase: false,
       isPrivate: data.isPrivate || false,
-      imageUrl: imageUrl,
+      imageUrl: imageUrls[0], // Use first image for now
+      imageUrls: imageUrls,
     };
     createShipMutation.mutate(cleanData);
   };
@@ -133,49 +139,54 @@ export default function CreatePage() {
       return;
     }
 
-    let imageUrl = undefined;
-    if (showcaseImageFile) {
-      // Compress and convert file to data URL
-      imageUrl = await new Promise<string>((resolve) => {
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        const img = new Image();
-        
-        img.onload = () => {
-          // Calculate new dimensions (max 1200px width for showcase)
-          const maxWidth = 1200;
-          const maxHeight = 800;
-          let { width, height } = img;
-          
-          if (width > maxWidth) {
-            height = (height * maxWidth) / width;
-            width = maxWidth;
-          }
-          if (height > maxHeight) {
-            width = (width * maxHeight) / height;
-            height = maxHeight;
-          }
-          
-          canvas.width = width;
-          canvas.height = height;
-          ctx?.drawImage(img, 0, 0, width, height);
-          
-          // Convert to compressed data URL
-          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
-          resolve(compressedDataUrl);
-        };
-        
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          img.src = e.target?.result as string;
-        };
-        reader.readAsDataURL(showcaseImageFile);
-      });
+    let imageUrls: string[] = [];
+    if (showcaseImageFiles.length > 0) {
+      // Process all images
+      imageUrls = await Promise.all(
+        showcaseImageFiles.map(file => 
+          new Promise<string>((resolve) => {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            
+            img.onload = () => {
+              // Calculate new dimensions (max 1200px width for showcase)
+              const maxWidth = 1200;
+              const maxHeight = 800;
+              let { width, height } = img;
+              
+              if (width > maxWidth) {
+                height = (height * maxWidth) / width;
+                width = maxWidth;
+              }
+              if (height > maxHeight) {
+                width = (width * maxHeight) / height;
+                height = maxHeight;
+              }
+              
+              canvas.width = width;
+              canvas.height = height;
+              ctx?.drawImage(img, 0, 0, width, height);
+              
+              // Convert to compressed data URL
+              const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+              resolve(compressedDataUrl);
+            };
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+              img.src = e.target?.result as string;
+            };
+            reader.readAsDataURL(file);
+          })
+        )
+      );
     }
 
     const cleanData = {
       ...data,
-      imageUrl: imageUrl || undefined,
+      imageUrl: imageUrls[0] || undefined,
+      imageUrls: imageUrls,
       clientType: "Personal", // Default value since we removed this field
     };
     
@@ -189,7 +200,7 @@ export default function CreatePage() {
         category: "Project Launch",
         isShowcase: true,
         isPrivate: false,
-        imageUrl: imageUrl || undefined,
+        imageUrl: imageUrls[0] || undefined,
       };
       
       await apiRequest('POST', '/api/feed-items', feedData);
@@ -197,6 +208,42 @@ export default function CreatePage() {
     } catch (error) {
       // Error handling is done by the mutations
     }
+  };
+
+  const handleFileChange = (files: FileList | null, type: 'ship' | 'showcase') => {
+    if (!files) return;
+    
+    const fileArray = Array.from(files).filter(file => file.type.startsWith('image/'));
+    
+    if (type === 'ship') {
+      setShipImageFiles(prev => [...prev, ...fileArray]);
+    } else {
+      setShowcaseImageFiles(prev => [...prev, ...fileArray]);
+    }
+  };
+
+  const removeImage = (index: number, type: 'ship' | 'showcase') => {
+    if (type === 'ship') {
+      setShipImageFiles(prev => prev.filter((_, i) => i !== index));
+    } else {
+      setShowcaseImageFiles(prev => prev.filter((_, i) => i !== index));
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent, type: 'ship' | 'showcase') => {
+    e.preventDefault();
+    setDragOver(type);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragOver(null);
+  };
+
+  const handleDrop = (e: React.DragEvent, type: 'ship' | 'showcase') => {
+    e.preventDefault();
+    setDragOver(null);
+    handleFileChange(e.dataTransfer.files, type);
   };
 
   return (
@@ -314,22 +361,26 @@ export default function CreatePage() {
 
               <div>
                 <Label htmlFor="ship-image" className="text-sm font-bold text-primary uppercase tracking-wide">
-                  IMAGE (OPTIONAL)
+                  IMAGES (OPTIONAL)
                 </Label>
-                <div className="mt-1 border-2 border-dashed border-border rounded-lg p-4 text-center hover:border-accent transition-colors edgy-border">
+                <div 
+                  className={`mt-1 border-2 border-dashed rounded-lg p-4 text-center transition-colors edgy-border ${
+                    dragOver === 'ship' 
+                      ? 'border-accent bg-accent/10' 
+                      : 'border-border hover:border-accent'
+                  }`}
+                  onDragOver={(e) => handleDragOver(e, 'ship')}
+                  onDragLeave={handleDragLeave}
+                  onDrop={(e) => handleDrop(e, 'ship')}
+                >
                   <Input
                     id="ship-image"
                     type="file"
                     accept="image/*"
+                    multiple
                     className="hidden"
                     data-testid="input-ship-image"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) {
-                        setShipImageFile(file);
-                        console.log('Ship image selected:', file.name);
-                      }
-                    }}
+                    onChange={(e) => handleFileChange(e.target.files, 'ship')}
                   />
                   <label htmlFor="ship-image" className="cursor-pointer">
                     <div className="space-y-2">
@@ -339,14 +390,36 @@ export default function CreatePage() {
                         </svg>
                       </div>
                       <div className="text-sm">
-                        <span className="font-semibold text-primary">Click to upload</span> or drag image
+                        <span className="font-semibold text-primary">Click to upload</span> or drag & drop images
                       </div>
                       <p className="text-xs text-muted-foreground font-mono">
-                        {shipImageFile ? `Selected: ${shipImageFile.name}` : "PNG, JPG, GIF up to 10MB"}
+                        {shipImageFiles.length > 0 
+                          ? `${shipImageFiles.length} image${shipImageFiles.length > 1 ? 's' : ''} selected`
+                          : "PNG, JPG, GIF up to 10MB each"
+                        }
                       </p>
                     </div>
                   </label>
                 </div>
+                
+                {shipImageFiles.length > 0 && (
+                  <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {shipImageFiles.map((file, index) => (
+                      <div key={index} className="relative group">
+                        <div className="aspect-square bg-muted rounded-lg flex items-center justify-center text-xs font-mono p-2 text-center">
+                          <span className="truncate">{file.name}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeImage(index, 'ship')}
+                          className="absolute -top-2 -right-2 w-6 h-6 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="flex items-center space-x-4">
@@ -460,22 +533,26 @@ export default function CreatePage() {
 
               <div>
                 <Label htmlFor="showcase-image" className="text-sm font-bold text-primary uppercase tracking-wide">
-                  IMAGE (OPTIONAL)
+                  IMAGES (OPTIONAL)
                 </Label>
-                <div className="mt-1 border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-accent transition-colors edgy-border">
+                <div 
+                  className={`mt-1 border-2 border-dashed rounded-lg p-8 text-center transition-colors edgy-border ${
+                    dragOver === 'showcase' 
+                      ? 'border-accent bg-accent/10' 
+                      : 'border-border hover:border-accent'
+                  }`}
+                  onDragOver={(e) => handleDragOver(e, 'showcase')}
+                  onDragLeave={handleDragLeave}
+                  onDrop={(e) => handleDrop(e, 'showcase')}
+                >
                   <Input
                     id="showcase-image"
                     type="file"
                     accept="image/*"
+                    multiple
                     className="hidden"
                     data-testid="input-showcase-image"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) {
-                        setShowcaseImageFile(file);
-                        console.log('Showcase image selected:', file.name);
-                      }
-                    }}
+                    onChange={(e) => handleFileChange(e.target.files, 'showcase')}
                   />
                   <label htmlFor="showcase-image" className="cursor-pointer">
                     <div className="space-y-2">
@@ -485,14 +562,36 @@ export default function CreatePage() {
                         </svg>
                       </div>
                       <div className="text-sm">
-                        <span className="font-semibold text-primary">Click to upload</span> or drag and drop
+                        <span className="font-semibold text-primary">Click to upload</span> or drag & drop images
                       </div>
                       <p className="text-xs text-muted-foreground font-mono">
-                        {showcaseImageFile ? `Selected: ${showcaseImageFile.name}` : "PNG, JPG, GIF up to 10MB"}
+                        {showcaseImageFiles.length > 0 
+                          ? `${showcaseImageFiles.length} image${showcaseImageFiles.length > 1 ? 's' : ''} selected`
+                          : "PNG, JPG, GIF up to 10MB each"
+                        }
                       </p>
                     </div>
                   </label>
                 </div>
+                
+                {showcaseImageFiles.length > 0 && (
+                  <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {showcaseImageFiles.map((file, index) => (
+                      <div key={index} className="relative group">
+                        <div className="aspect-square bg-muted rounded-lg flex items-center justify-center text-xs font-mono p-2 text-center">
+                          <span className="truncate">{file.name}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeImage(index, 'showcase')}
+                          className="absolute -top-2 -right-2 w-6 h-6 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 
