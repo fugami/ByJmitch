@@ -201,6 +201,7 @@ export default function CreatePage() {
         isShowcase: true,
         isPrivate: false,
         imageUrl: imageUrls[0] || undefined,
+        imageUrls: imageUrls,
       };
       
       await apiRequest('POST', '/api/feed-items', feedData);

@@ -40,10 +40,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/showcase-projects", async (req, res) => {
     try {
+      console.log("Received showcase project data:", JSON.stringify(req.body, null, 2));
       const validatedData = insertShowcaseProjectSchema.parse(req.body);
+      console.log("Validated showcase data:", JSON.stringify(validatedData, null, 2));
       const project = await storage.createShowcaseProject(validatedData);
+      console.log("Created showcase project:", JSON.stringify(project, null, 2));
       res.status(201).json(project);
     } catch (error) {
+      console.error("Error creating showcase project:", error);
       res.status(400).json({ message: "Invalid showcase project data" });
     }
   });
