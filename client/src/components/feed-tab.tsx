@@ -95,7 +95,7 @@ export function FeedTab() {
                   <span className={`font-light leading-relaxed ${
                     item.isPrivate || !hasExpandableContent(item) ? 'text-muted-foreground' : 'text-foreground'
                   }`}>
-                    {item.title}
+                    {item.type === 'showcase' ? `Jordan shipped ${item.title}` : item.title}
                   </span>
                 </div>
                 <div className="flex items-center space-x-3 flex-shrink-0">
