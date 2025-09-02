@@ -31,6 +31,15 @@ export function FeedTab() {
     setExpandedItems(newExpanded);
   };
 
+  const hasExpandableContent = (item: Post) => {
+    if (item.type === 'showcase') return true; // Showcase projects always have view more button
+    return !!(item.description || 
+              item.imageUrl || 
+              (item.imageUrls && item.imageUrls.length > 0) || 
+              item.voiceRecordingUrl || 
+              item.details);
+  };
+
   const formatTimestamp = (timestamp: Date) => {
     const now = new Date();
     const diff = now.getTime() - new Date(timestamp).getTime();
@@ -74,9 +83,9 @@ export function FeedTab() {
             <div key={item.id} className="group">
               <div 
                 className={`flex items-center justify-between py-3 px-0 transition-colors ${
-                  item.isPrivate ? 'opacity-60' : 'cursor-pointer hover:bg-muted/30 rounded-sm'
+                  item.isPrivate ? 'opacity-60' : (hasExpandableContent(item) ? 'cursor-pointer hover:bg-muted/30 rounded-sm' : '')
                 }`}
-                onClick={() => !item.isPrivate && toggleItem(item.id)}
+                onClick={() => !item.isPrivate && hasExpandableContent(item) && toggleItem(item.id)}
                 data-testid={`feed-item-${item.id}`}
               >
                 <div className="flex items-center space-x-3 flex-1">
@@ -93,7 +102,7 @@ export function FeedTab() {
                   <span className="text-xs text-muted-foreground font-mono w-10 text-right">
                     {formatTimestamp(item.timestamp)}
                   </span>
-                  {!item.isPrivate && (
+                  {!item.isPrivate && hasExpandableContent(item) && (
                     <motion.div
                       animate={{ rotate: expandedItems.has(item.id) ? 180 : 0 }}
                       transition={{ duration: 0.2 }}
@@ -106,7 +115,7 @@ export function FeedTab() {
               </div>
 
               <AnimatePresence>
-                {expandedItems.has(item.id) && !item.isPrivate && (
+                {expandedItems.has(item.id) && !item.isPrivate && hasExpandableContent(item) && (
                   <motion.div
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: "auto", opacity: 1 }}
