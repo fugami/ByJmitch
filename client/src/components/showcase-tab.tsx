@@ -1,30 +1,46 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ShowcaseProject } from "@shared/schema";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 
 export function ShowcaseTab() {
   const { data: projects, isLoading } = useQuery<ShowcaseProject[]>({
     queryKey: ['/api/showcase-projects'],
   });
 
+  const [selectedProject, setSelectedProject] = useState<ShowcaseProject | null>(null);
+
   const getProjectTypeColor = (type: string) => {
     const colors: Record<string, string> = {
-      'UI/UX Design': 'from-blue-600 to-purple-600',
-      'Mobile App': 'from-green-600 to-emerald-600',
-      'Web Platform': 'from-purple-600 to-pink-600',
-      'Data Viz': 'from-cyan-600 to-blue-600',
-      'Design System': 'from-orange-600 to-red-600',
-      'EdTech': 'from-emerald-600 to-teal-600'
+      'UI/UX Design': 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
+      'Mobile App': 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
+      'Web Platform': 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200',
+      'Data Viz': 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200',
+      'Design System': 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200',
+      'EdTech': 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200'
     };
-    return colors[type] || 'from-gray-600 to-gray-700';
+    return colors[type] || 'bg-muted text-muted-foreground';
+  };
+
+  const getClientTypeColor = (type: string) => {
+    return type === 'Client' 
+      ? 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200'
+      : 'bg-gray-50 text-gray-600 dark:bg-gray-900 dark:text-gray-400';
   };
 
   if (isLoading) {
     return (
-      <div className="min-h-screen">
-        <div className="space-y-8">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-96 bg-gradient-to-br from-gray-200 to-gray-300 dark:from-gray-800 dark:to-gray-900 animate-pulse rounded-none"></div>
+      <div>
+        <div className="space-y-12">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="space-y-4">
+              <div className="h-8 bg-muted animate-pulse rounded w-1/3"></div>
+              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                {Array.from({ length: 5 }).map((_, j) => (
+                  <div key={j} className="aspect-[4/3] bg-muted animate-pulse rounded"></div>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
       </div>
@@ -32,172 +48,189 @@ export function ShowcaseTab() {
   }
 
   return (
-    <div className="min-h-screen -mx-4 sm:-mx-6 lg:-mx-8">
-      {/* Header */}
-      <div className="px-4 sm:px-6 lg:px-8 mb-16">
-        <div className="text-center max-w-2xl mx-auto">
-          <h2 className="text-5xl font-light tracking-tight text-foreground mb-4">Portfolio</h2>
-          <div className="w-24 h-px bg-gradient-to-r from-transparent via-foreground to-transparent mx-auto mb-6"></div>
-          <p className="text-lg text-muted-foreground font-light leading-relaxed">
-            Selected works that define creative exploration and technical mastery
-          </p>
-        </div>
-      </div>
-
-      {/* Projects Grid */}
-      <div className="space-y-0">
-        {projects?.map((project, index) => (
-          <motion.div
-            key={project.id}
-            initial={{ opacity: 0, y: 60 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: index * 0.1 }}
-            viewport={{ once: true, margin: "-100px" }}
-            className="group relative h-screen flex items-center overflow-hidden"
-            data-testid={`showcase-project-${project.id}`}
-          >
-            {/* Background Image */}
-            <div className="absolute inset-0 w-full h-full">
-              {project.imageUrl ? (
-                <div className="relative w-full h-full">
-                  <img 
-                    src={project.imageUrl}
-                    alt={project.title}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-black/40 group-hover:bg-black/60 transition-colors duration-500"></div>
-                </div>
-              ) : (
-                <div className={`w-full h-full bg-gradient-to-br ${getProjectTypeColor(project.projectType)} opacity-90`}>
-                  <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors duration-500"></div>
-                </div>
+    <div className="space-y-16">
+      {/* Projects by Category */}
+      {projects?.map((project, index) => (
+        <motion.div
+          key={project.id}
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: index * 0.1 }}
+          viewport={{ once: true }}
+          className="space-y-6"
+        >
+          {/* Project Header */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-2xl font-light tracking-tight text-foreground uppercase" data-testid={`project-title-${project.id}`}>
+                {project.title}
+              </h2>
+              <button 
+                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                onClick={() => setSelectedProject(project)}
+                data-testid={`button-view-project-${project.id}`}
+              >
+                VIEW PROJECT →
+              </button>
+            </div>
+            
+            <div className="flex items-center space-x-3">
+              <span className={`text-xs px-2 py-1 rounded ${getProjectTypeColor(project.projectType)}`}>
+                {project.projectType}
+              </span>
+              <span className={`text-xs px-2 py-1 rounded ${getClientTypeColor(project.clientType)}`}>
+                {project.clientType}
+              </span>
+              <span className="text-xs text-muted-foreground font-mono" data-testid={`project-date-${project.id}`}>
+                {project.date}
+              </span>
+              {project.duration && (
+                <span className="text-xs text-muted-foreground">
+                  • {project.duration}
+                </span>
               )}
             </div>
+          </div>
 
-            {/* Content */}
-            <div className="relative z-10 w-full px-4 sm:px-6 lg:px-8">
-              <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
-                <motion.div 
-                  initial={{ opacity: 0, x: -50 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.8, delay: 0.2 }}
-                  className="space-y-6"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center space-x-3 mb-4">
-                      <span className="text-xs tracking-widest uppercase text-white/70 font-medium">
-                        {project.projectType}
-                      </span>
-                      <div className="w-8 h-px bg-white/30"></div>
-                      <span className="text-xs tracking-widest uppercase text-white/70 font-medium">
-                        {project.clientType}
-                      </span>
-                    </div>
-                    <h3 className="text-4xl lg:text-6xl font-light text-white leading-tight tracking-tight" data-testid={`project-title-${project.id}`}>
-                      {project.title}
-                    </h3>
-                  </div>
-                  
-                  <p className="text-lg lg:text-xl text-white/90 font-light leading-relaxed max-w-lg" data-testid={`project-description-${project.id}`}>
-                    {project.description}
-                  </p>
-
-                  <div className="flex items-center space-x-6 pt-4">
-                    <span className="text-sm text-white/60 font-mono tracking-wide" data-testid={`project-date-${project.id}`}>
-                      {project.date}
-                    </span>
-                    {project.duration && (
-                      <span className="text-sm text-white/60 font-mono tracking-wide">
-                        {project.duration}
-                      </span>
-                    )}
-                  </div>
-
-                  {project.stats && (
-                    <div className="flex items-center space-x-8 pt-6">
-                      {project.stats.downloads && (
-                        <div className="text-center">
-                          <div className="text-2xl font-light text-white">{project.stats.downloads}</div>
-                          <div className="text-xs text-white/60 uppercase tracking-wide">Downloads</div>
-                        </div>
-                      )}
-                      {project.stats.rating && (
-                        <div className="text-center">
-                          <div className="text-2xl font-light text-white">{project.stats.rating}</div>
-                          <div className="text-xs text-white/60 uppercase tracking-wide">Rating</div>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </motion.div>
-
-                {project.tools && (
-                  <motion.div 
-                    initial={{ opacity: 0, x: 50 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.8, delay: 0.4 }}
-                    className="lg:text-right"
-                  >
-                    <div className="space-y-3">
-                      <h4 className="text-sm uppercase tracking-widest text-white/70 font-medium">Technology Stack</h4>
-                      <div className="space-y-2">
-                        {project.tools.split(', ').map((tool, i) => (
-                          <motion.div
-                            key={tool}
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.6, delay: 0.5 + (i * 0.1) }}
-                            className="text-white/90 font-light text-lg"
-                          >
-                            {tool.trim()}
-                          </motion.div>
-                        ))}
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-              </div>
-            </div>
-
-            {/* Scroll Indicator */}
-            {index < (projects?.length || 0) - 1 && (
-              <motion.div 
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                className="absolute bottom-8 right-8 text-white/60"
+          {/* Project Images Grid */}
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            {/* Main project image */}
+            {project.imageUrl && (
+              <motion.div
+                className="col-span-2 md:col-span-2 lg:col-span-2 aspect-[4/3] group cursor-pointer"
+                whileHover={{ scale: 1.02 }}
+                onClick={() => setSelectedProject(project)}
+                data-testid={`project-main-image-${project.id}`}
               >
-                <div className="w-px h-16 bg-gradient-to-b from-white/60 to-transparent"></div>
+                <img 
+                  src={project.imageUrl}
+                  alt={project.title}
+                  className="w-full h-full object-cover bg-muted group-hover:brightness-110 transition-all duration-300"
+                />
               </motion.div>
             )}
-          </motion.div>
-        ))}
-      </div>
+            
+            {/* Additional placeholder images */}
+            {Array.from({ length: project.imageUrl ? 3 : 5 }).map((_, i) => (
+              <motion.div
+                key={i}
+                className="aspect-[4/3] bg-muted group cursor-pointer"
+                whileHover={{ scale: 1.02 }}
+                onClick={() => setSelectedProject(project)}
+                data-testid={`project-image-${project.id}-${i}`}
+              >
+                <div className="w-full h-full flex items-center justify-center text-muted-foreground/50 text-xs">
+                  {i + (project.imageUrl ? 2 : 1)}
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+      ))}
 
-      {/* Footer CTA */}
-      <div className="h-screen flex items-center justify-center bg-foreground text-background">
-        <div className="text-center space-y-8">
-          <motion.h3 
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="text-4xl lg:text-6xl font-light tracking-tight"
-          >
-            Let's Create Together
-          </motion.h3>
+      {/* Project Detail Modal */}
+      <AnimatePresence>
+        {selectedProject && (
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4"
+            onClick={() => setSelectedProject(null)}
           >
-            <button 
-              className="border border-background/30 text-background px-8 py-4 text-lg font-light tracking-wide hover:bg-background hover:text-foreground transition-all duration-300"
-              data-testid="button-contact"
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="bg-background max-w-4xl w-full max-h-[90vh] overflow-y-auto rounded-lg"
+              onClick={(e) => e.stopPropagation()}
+              data-testid={`project-modal-${selectedProject.id}`}
             >
-              Start a Project
-            </button>
+              {selectedProject.imageUrl && (
+                <img 
+                  src={selectedProject.imageUrl}
+                  alt={selectedProject.title}
+                  className="w-full h-64 md:h-80 object-cover"
+                />
+              )}
+              
+              <div className="p-8 space-y-6">
+                <div className="space-y-4">
+                  <h3 className="text-3xl font-light text-foreground">{selectedProject.title}</h3>
+                  <p className="text-muted-foreground leading-relaxed text-lg">
+                    {selectedProject.description}
+                  </p>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-8">
+                  <div className="space-y-4">
+                    <div>
+                      <h4 className="text-sm font-medium text-foreground mb-2">Project Type</h4>
+                      <span className={`text-sm px-3 py-1 rounded ${getProjectTypeColor(selectedProject.projectType)}`}>
+                        {selectedProject.projectType}
+                      </span>
+                    </div>
+                    
+                    <div>
+                      <h4 className="text-sm font-medium text-foreground mb-2">Client</h4>
+                      <span className={`text-sm px-3 py-1 rounded ${getClientTypeColor(selectedProject.clientType)}`}>
+                        {selectedProject.clientType}
+                      </span>
+                    </div>
+
+                    <div>
+                      <h4 className="text-sm font-medium text-foreground mb-2">Timeline</h4>
+                      <p className="text-sm text-muted-foreground">
+                        {selectedProject.date}
+                        {selectedProject.duration && ` • ${selectedProject.duration}`}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    {selectedProject.tools && (
+                      <div>
+                        <h4 className="text-sm font-medium text-foreground mb-2">Tools & Technologies</h4>
+                        <p className="text-sm text-muted-foreground">{selectedProject.tools}</p>
+                      </div>
+                    )}
+
+                    {selectedProject.stats && (
+                      <div>
+                        <h4 className="text-sm font-medium text-foreground mb-2">Project Stats</h4>
+                        <div className="space-y-2">
+                          {selectedProject.stats.downloads && (
+                            <div className="flex justify-between">
+                              <span className="text-sm text-muted-foreground">Downloads</span>
+                              <span className="text-sm font-medium">{selectedProject.stats.downloads}</span>
+                            </div>
+                          )}
+                          {selectedProject.stats.rating && (
+                            <div className="flex justify-between">
+                              <span className="text-sm text-muted-foreground">Rating</span>
+                              <span className="text-sm font-medium">{selectedProject.stats.rating} ★</span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="pt-6 border-t border-border">
+                  <button 
+                    className="bg-primary text-primary-foreground px-6 py-3 rounded font-medium hover:bg-primary/90 transition-colors"
+                    onClick={() => setSelectedProject(null)}
+                    data-testid="button-close-modal"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            </motion.div>
           </motion.div>
-        </div>
-      </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
