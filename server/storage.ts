@@ -183,6 +183,7 @@ export class MemStorage implements IStorage {
         isPrivate: item.isPrivate ?? false,
         imageUrl: item.imageUrl ?? null,
         imageUrls: item.imageUrls ?? null,
+        voiceRecordingUrl: item.voiceRecordingUrl ?? null,
         timestamp: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000),
         details: item.details ?? {}
       };
@@ -201,6 +202,7 @@ export class MemStorage implements IStorage {
         duration: project.duration ?? null,
         imageUrl: project.imageUrl ?? null,
         imageUrls: project.imageUrls ?? null,
+        voiceRecordingUrl: project.voiceRecordingUrl ?? null,
         tools: project.tools ?? null,
         stats: project.stats ?? {}
       };
@@ -243,6 +245,7 @@ export class MemStorage implements IStorage {
       isPrivate: insertItem.isPrivate ?? false,
       imageUrl: insertItem.imageUrl ?? null,
       imageUrls: insertItem.imageUrls ?? null,
+      voiceRecordingUrl: insertItem.voiceRecordingUrl ?? null,
       timestamp: new Date(),
       details: insertItem.details ?? {}
     };
@@ -282,6 +285,7 @@ export class MemStorage implements IStorage {
       duration: insertProject.duration ?? null,
       imageUrl: insertProject.imageUrl ?? null,
       imageUrls: insertProject.imageUrls ?? null,
+      voiceRecordingUrl: insertProject.voiceRecordingUrl ?? null,
       tools: insertProject.tools ?? null,
       stats: insertProject.stats ?? {}
     };

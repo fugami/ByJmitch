@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { FeedItem, ShowcaseProject } from "@shared/schema";
 import { Heatmap } from "./heatmap";
+import { AudioPlayer } from "./ui/audio-player";
 import { Star, ChevronDown, BarChart3, PieChart } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -130,6 +131,12 @@ export function FeedTab() {
                           alt={item.title}
                           className="w-full max-w-md h-48 object-cover rounded-lg mb-3"
                         />
+                      )}
+                      
+                      {item.voiceRecordingUrl && (
+                        <div className="mb-3">
+                          <AudioPlayer audioUrl={item.voiceRecordingUrl} />
+                        </div>
                       )}
                       
                       {item.description && (

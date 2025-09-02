@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ArrowLeft } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { apiRequest } from "@/lib/queryClient";
+import { VoiceRecorder } from "@/components/ui/voice-recorder";
 
 export default function CreatePage() {
   const [, navigate] = useLocation();
@@ -17,6 +18,7 @@ export default function CreatePage() {
   const [shipImageFiles, setShipImageFiles] = useState<File[]>([]);
   const [showcaseImageFiles, setShowcaseImageFiles] = useState<File[]>([]);
   const [dragOver, setDragOver] = useState<string | null>(null);
+  const [showcaseVoiceRecording, setShowcaseVoiceRecording] = useState<Blob | null>(null);
   const queryClient = useQueryClient();
 
   // Ship form
@@ -183,10 +185,22 @@ export default function CreatePage() {
       );
     }
 
+    // Convert voice recording blob to data URL if it exists
+    let voiceRecordingUrl: string | undefined = undefined;
+    if (showcaseVoiceRecording) {
+      voiceRecordingUrl = await new Promise<string>((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.readAsDataURL(showcaseVoiceRecording);
+      });
+    }
+
     const cleanData = {
       ...data,
+      description: showcaseVoiceRecording ? "Voice recording captured" : data.description,
       imageUrl: imageUrls[0] || undefined,
       imageUrls: imageUrls,
+      voiceRecordingUrl: voiceRecordingUrl,
       clientType: "Personal", // Default value since we removed this field
     };
     
@@ -202,6 +216,7 @@ export default function CreatePage() {
         isPrivate: false,
         imageUrl: imageUrls[0] || undefined,
         imageUrls: imageUrls,
+        voiceRecordingUrl: voiceRecordingUrl,
       };
       
       await apiRequest('POST', '/api/feed-items', feedData);
@@ -489,20 +504,22 @@ export default function CreatePage() {
               </div>
 
               <div>
-                <Label htmlFor="showcase-description" className="text-sm font-bold text-primary uppercase tracking-wide">
-                  DESCRIPTION *
+                <Label className="text-sm font-bold text-primary uppercase tracking-wide">
+                  VOICE DESCRIPTION *
                 </Label>
-                <Textarea
-                  id="showcase-description"
-                  {...showcaseForm.register("description", { required: "Description is required" })}
-                  placeholder="Detailed project description..."
-                  className="mt-1 edgy-border"
-                  rows={4}
-                  data-testid="input-showcase-description"
-                />
-                {showcaseForm.formState.errors.description && (
+                <div className="mt-1">
+                  <VoiceRecorder
+                    onRecordingComplete={(audioBlob) => {
+                      setShowcaseVoiceRecording(audioBlob);
+                      showcaseForm.setValue("description", "Voice recording captured");
+                      showcaseForm.trigger("description");
+                    }}
+                    className="edgy-border"
+                  />
+                </div>
+                {showcaseForm.formState.errors.description && !showcaseVoiceRecording && (
                   <p className="text-sm text-destructive mt-1">
-                    {showcaseForm.formState.errors.description.message}
+                    Voice description is required
                   </p>
                 )}
               </div>
