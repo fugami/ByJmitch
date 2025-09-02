@@ -36,51 +36,20 @@ export function ShowcaseTab() {
     return `${year}.${month}.${day}`;
   };
 
-  // Project-specific preview images
-  const getProjectImages = (project: ShowcaseProject, index: number): string[] => {
-    const imageSets = [
-      // TaskFlow Dashboard - UI/UX focused
-      [
-        "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=150&h=150&fit=crop",
-        "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=150&h=150&fit=crop",
-        "https://images.unsplash.com/photo-1553877522-43269d4ea984?w=150&h=150&fit=crop",
-        "https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?w=150&h=150&fit=crop"
-      ],
-      // Mindful Moments - App screenshots
-      [
-        "https://images.unsplash.com/photo-1544027993-37dbfe43562a?w=150&h=150&fit=crop",
-        "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=150&h=150&fit=crop",
-        "https://images.unsplash.com/photo-1512486130939-2c4f79935e4f?w=150&h=150&fit=crop"
-      ],
-      // Artisan Marketplace - E-commerce
-      [
-        "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=150&h=150&fit=crop",
-        "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=150&h=150&fit=crop",
-        "https://images.unsplash.com/photo-1556742111-a301076d9d18?w=150&h=150&fit=crop",
-        "https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=150&h=150&fit=crop",
-        "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=150&h=150&fit=crop"
-      ],
-      // FinanceFlow Analytics - Data viz
-      [
-        "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=150&h=150&fit=crop",
-        "https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?w=150&h=150&fit=crop"
-      ],
-      // DesignSystem Pro - Design system
-      [
-        "https://images.unsplash.com/photo-1559028006-448665bd7c7f?w=150&h=150&fit=crop",
-        "https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?w=150&h=150&fit=crop",
-        "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=150&h=150&fit=crop",
-        "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=150&h=150&fit=crop"
-      ],
-      // EduFlow Learning - Education
-      [
-        "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=150&h=150&fit=crop",
-        "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=150&h=150&fit=crop",
-        "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=150&h=150&fit=crop"
-      ]
-    ];
-
-    return imageSets[index % imageSets.length] || imageSets[0];
+  // Get actual project images from the project data
+  const getProjectImages = (project: ShowcaseProject): string[] => {
+    // First check if project has imageUrls array
+    if (project.imageUrls && project.imageUrls.length > 0) {
+      return project.imageUrls;
+    }
+    
+    // Fall back to single imageUrl if available
+    if (project.imageUrl) {
+      return [project.imageUrl];
+    }
+    
+    // Return empty array if no images - component will handle this case
+    return [];
   };
 
   if (isLoading) {
@@ -122,8 +91,17 @@ export function ShowcaseTab() {
           {/* Images - Show all preview images by default */}
           <div className="flex-shrink-0 mr-8 relative">
             {(() => {
-              const projectImages = getProjectImages(project, index);
+              const projectImages = getProjectImages(project);
               
+              if (projectImages.length === 0) {
+                // Show placeholder when no images are available
+                return (
+                  <div className="w-16 h-24 bg-muted/30 border border-border/20 rounded flex items-center justify-center">
+                    <span className="text-muted-foreground text-xs">No Image</span>
+                  </div>
+                );
+              }
+
               return (
                 <motion.div 
                   className="flex"
@@ -131,7 +109,7 @@ export function ShowcaseTab() {
                     gap: "0px"
                   }}
                   whileHover={{
-                    gap: "5px"
+                    gap: "15px"
                   }}
                   transition={{ duration: 0.2, ease: "easeOut" }}
                 >
