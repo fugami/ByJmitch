@@ -10,12 +10,12 @@ export function Heatmap() {
   const { heatmapData, stats } = useMemo(() => {
     if (!posts) return { heatmapData: [], stats: { total: 0, thisWeek: 0, currentStreak: 0, bestStreak: 0 } };
 
-    // Filter ship posts and count by date
-    const shipPosts = posts.filter(post => post.type === 'ship');
+    // Count all posts (both ships and showcases) by date
+    const allPosts = posts; // Count both 'ship' and 'showcase' types
     const shipCountByDate = new Map<string, number>();
     
-    // Count ships by date from actual posts
-    shipPosts.forEach(post => {
+    // Count all posts by date from actual posts
+    allPosts.forEach(post => {
       const dateStr = new Date(post.timestamp).toISOString().split('T')[0];
       shipCountByDate.set(dateStr, (shipCountByDate.get(dateStr) || 0) + 1);
     });
@@ -45,7 +45,7 @@ export function Heatmap() {
     const last28Days = new Date(today);
     last28Days.setDate(today.getDate() - 28);
     
-    const recentShips = shipPosts.filter(post => 
+    const recentShips = allPosts.filter(post => 
       new Date(post.timestamp) >= last28Days
     );
     const totalShips = recentShips.length;
@@ -53,7 +53,7 @@ export function Heatmap() {
     // This week ships
     const thisWeekStart = new Date(today);
     thisWeekStart.setDate(today.getDate() - today.getDay());
-    const thisWeekShips = shipPosts
+    const thisWeekShips = allPosts
       .filter(post => new Date(post.timestamp) >= thisWeekStart)
       .length;
 
