@@ -19,7 +19,7 @@ export default function Home() {
                 <span className="text-primary-foreground font-semibold text-lg">J</span>
               </div>
               <div>
-                <h1 className="text-xl font-bold tracking-wider uppercase">JORDAN WILLIAMS</h1>
+                <h1 className="text-xl font-bold tracking-wider uppercase">JORDAN Mitchell</h1>
                 <p className="text-sm text-accent font-creative">CREATIVE DIRECTOR</p>
               </div>
             </div>
