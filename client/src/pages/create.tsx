@@ -77,10 +77,40 @@ export default function CreatePage() {
 
     let imageUrl = undefined;
     if (shipImageFile) {
-      // Convert file to data URL for simple storage
+      // Compress and convert file to data URL
       imageUrl = await new Promise<string>((resolve) => {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        const img = new Image();
+        
+        img.onload = () => {
+          // Calculate new dimensions (max 800px width)
+          const maxWidth = 800;
+          const maxHeight = 600;
+          let { width, height } = img;
+          
+          if (width > maxWidth) {
+            height = (height * maxWidth) / width;
+            width = maxWidth;
+          }
+          if (height > maxHeight) {
+            width = (width * maxHeight) / height;
+            height = maxHeight;
+          }
+          
+          canvas.width = width;
+          canvas.height = height;
+          ctx?.drawImage(img, 0, 0, width, height);
+          
+          // Convert to compressed data URL
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          resolve(compressedDataUrl);
+        };
+        
         const reader = new FileReader();
-        reader.onload = (e) => resolve(e.target?.result as string);
+        reader.onload = (e) => {
+          img.src = e.target?.result as string;
+        };
         reader.readAsDataURL(shipImageFile);
       });
     }
@@ -105,10 +135,40 @@ export default function CreatePage() {
 
     let imageUrl = undefined;
     if (showcaseImageFile) {
-      // Convert file to data URL for simple storage
+      // Compress and convert file to data URL
       imageUrl = await new Promise<string>((resolve) => {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        const img = new Image();
+        
+        img.onload = () => {
+          // Calculate new dimensions (max 1200px width for showcase)
+          const maxWidth = 1200;
+          const maxHeight = 800;
+          let { width, height } = img;
+          
+          if (width > maxWidth) {
+            height = (height * maxWidth) / width;
+            width = maxWidth;
+          }
+          if (height > maxHeight) {
+            width = (width * maxHeight) / height;
+            height = maxHeight;
+          }
+          
+          canvas.width = width;
+          canvas.height = height;
+          ctx?.drawImage(img, 0, 0, width, height);
+          
+          // Convert to compressed data URL
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          resolve(compressedDataUrl);
+        };
+        
         const reader = new FileReader();
-        reader.onload = (e) => resolve(e.target?.result as string);
+        reader.onload = (e) => {
+          img.src = e.target?.result as string;
+        };
         reader.readAsDataURL(showcaseImageFile);
       });
     }
