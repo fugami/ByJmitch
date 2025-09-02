@@ -206,6 +206,7 @@ export class MemStorage implements IStorage {
         imageUrls: (project.imageUrls as string[]) ?? null,
         voiceRecordingUrl: project.voiceRecordingUrl ?? null,
         transcript: project.transcript ?? null,
+        organizedTranscript: project.organizedTranscript ?? null,
         tools: project.tools ?? null,
         stats: project.stats ?? {}
       };
@@ -295,6 +296,7 @@ export class MemStorage implements IStorage {
       imageUrls: (insertProject.imageUrls as string[]) ?? null,
       voiceRecordingUrl: insertProject.voiceRecordingUrl ?? null,
       transcript: insertProject.transcript ?? null,
+      organizedTranscript: insertProject.organizedTranscript ?? null,
       tools: insertProject.tools ?? null,
       stats: insertProject.stats ?? {}
     };

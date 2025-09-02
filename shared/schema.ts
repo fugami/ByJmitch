@@ -28,6 +28,7 @@ export const showcaseProjects = pgTable("showcase_projects", {
   imageUrls: jsonb("image_urls").$type<string[]>(),
   voiceRecordingUrl: text("voice_recording_url"),
   transcript: text("transcript"),
+  organizedTranscript: text("organized_transcript"),
   date: text("date").notNull(),
   duration: text("duration"),
   tools: text("tools"),

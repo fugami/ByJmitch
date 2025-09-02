@@ -4,13 +4,22 @@ import { Button } from "./button";
 import { Textarea } from "./textarea";
 
 interface VoiceRecorderProps {
-  onRecordingComplete: (audioBlob: Blob, transcript?: string) => void;
+  onRecordingComplete: (audioBlob: Blob, transcript?: string, organizedTranscript?: string) => void;
   className?: string;
+  projectData?: {
+    title?: string;
+    projectType?: string;
+    clientType?: string;
+    date?: string;
+    duration?: string;
+    tools?: string;
+  };
 }
 
 export const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
   onRecordingComplete,
   className = "",
+  projectData,
 }) => {
   const [isRecording, setIsRecording] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -133,7 +142,8 @@ export const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
         },
         body: JSON.stringify({
           audioData: dataUrl,
-          filename: 'recording.webm'
+          filename: 'recording.webm',
+          projectData: projectData
         }),
       });
 
@@ -143,7 +153,7 @@ export const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
 
       const result = await response.json();
       setTranscript(result.text);
-      onRecordingComplete(blob, result.text);
+      onRecordingComplete(blob, result.text, result.organizedTranscript);
     } catch (error) {
       console.error('Transcription error:', error);
       setTranscriptionError((error as Error).message);

@@ -1,0 +1,42 @@
+Clean up the transcript organization UX with automatic processing and streamlined showcase display. After voice transcription completes, automatically organize the transcript and display only the organized version on showcase pages.
+
+Implementation Requirements:
+
+Update schema in shared/schema.ts:
+
+Add organizedTranscript: string | null field to ShowcaseProject table
+Update insert schema to include organizedTranscript field
+Keep existing transcript field for internal processing
+Modify transcription endpoint in server/routes.ts:
+
+After successful transcription, automatically call organizeTranscript
+Store both raw transcript and organized transcript in project data
+Return both in response for immediate display
+Add error handling for organization step
+Update project detail page client/src/pages/project-detail.tsx:
+
+Remove voice recording section entirely (hide audio player and recording display)
+Show organized transcript instead of raw transcript in description section
+Remove manual "Organize Transcript" button and related UI
+Fix existing LSP errors with proper typing for apiRequest and mutation responses
+Update section title to just "Description" since it's now organized content
+Update storage interface in server/storage.ts:
+
+Add organizedTranscript field to storage operations
+Update createShowcaseProject to handle organizedTranscript
+Update updateShowcaseProject to handle organizedTranscript
+Error handling and fallbacks:
+
+If organization fails, still save the project with raw transcript
+Display raw transcript as fallback if organized version unavailable
+Add loading states during automatic organization
+Technical Integration:
+
+Use existing organizeTranscript function from blog-generation.ts
+Maintain all existing API patterns and error handling
+Fix apiRequest calls to use proper typing with method and body parameters
+Update React Query mutations to handle response data correctly
+Workflow After Changes:
+Voice memo → Auto-transcribe → Auto-organize → Store both versions → Display organized version
+
+The organized transcript will be generated automatically without user interaction, and showcase pages will show clean, organized content instead of raw transcripts.

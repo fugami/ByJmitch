@@ -98,10 +98,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Transcription endpoint
+  // Transcription endpoint with automatic organization
   app.post("/api/transcribe", async (req, res) => {
     try {
-      const { audioData, filename } = req.body;
+      const { audioData, filename, projectData } = req.body;
       
       if (!audioData) {
         return res.status(400).json({ message: "No audio data provided" });
@@ -111,9 +111,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const base64Data = audioData.split(',')[1]; // Remove data URL prefix
       const audioBuffer = Buffer.from(base64Data, 'base64');
       
-      const result = await transcribeAudio(audioBuffer, filename || 'recording.webm');
+      const transcriptionResult = await transcribeAudio(audioBuffer, filename || 'recording.webm');
       
-      res.json(result);
+      let organizedTranscript = null;
+      try {
+        // Automatically organize the transcript if project data is provided
+        if (projectData && transcriptionResult.text) {
+          const organizationResult = await organizeTranscript(transcriptionResult.text, projectData);
+          organizedTranscript = organizationResult.content;
+        }
+      } catch (organizationError) {
+        console.warn("Failed to auto-organize transcript:", organizationError);
+        // Continue with just the transcription if organization fails
+      }
+      
+      res.json({
+        ...transcriptionResult,
+        organizedTranscript
+      });
     } catch (error) {
       console.error("Transcription endpoint error:", error);
       res.status(500).json({ 
