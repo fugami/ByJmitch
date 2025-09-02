@@ -14,6 +14,8 @@ import { apiRequest } from "@/lib/queryClient";
 export default function CreatePage() {
   const [, navigate] = useLocation();
   const [contentType, setContentType] = useState<"ship" | "showcase">("ship");
+  const [shipImageFile, setShipImageFile] = useState<File | null>(null);
+  const [showcaseImageFile, setShowcaseImageFile] = useState<File | null>(null);
   const queryClient = useQueryClient();
 
   // Ship form
@@ -48,6 +50,7 @@ export default function CreatePage() {
       queryClient.invalidateQueries({ queryKey: ['/api/feed-items'] });
       queryClient.invalidateQueries({ queryKey: ['/api/activity-data'] });
       shipForm.reset();
+      setShipImageFile(null);
       navigate('/');
     },
   });
@@ -58,26 +61,29 @@ export default function CreatePage() {
       queryClient.invalidateQueries({ queryKey: ['/api/showcase-projects'] });
       queryClient.invalidateQueries({ queryKey: ['/api/feed-items'] });
       showcaseForm.reset();
+      setShowcaseImageFile(null);
       navigate('/');
     },
   });
 
-  const onSubmitShip = (data: any) => {
+  const onSubmitShip = async (data: any) => {
     // Validate required fields
     if (!data.practiceType) {
       shipForm.setError("practiceType", { type: "required", message: "Practice type is required" });
       return;
     }
 
-    // Generate the proper feed message based on practice type
-    const practiceTypeMessages: Record<string, string> = {
-      writing: "wrote",
-      video: "created a video for",
-      photography: "photographed",
-      design: "designed"
-    };
-
     const title = `Jordan practiced ${data.title}`;
+
+    let imageUrl = undefined;
+    if (shipImageFile) {
+      // Convert file to data URL for simple storage
+      imageUrl = await new Promise<string>((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target?.result as string);
+        reader.readAsDataURL(shipImageFile);
+      });
+    }
 
     const cleanData = {
       title: title,
@@ -85,6 +91,7 @@ export default function CreatePage() {
       category: data.practiceType,
       isShowcase: false,
       isPrivate: data.isPrivate || false,
+      imageUrl: imageUrl,
     };
     createShipMutation.mutate(cleanData);
   };
@@ -96,9 +103,19 @@ export default function CreatePage() {
       return;
     }
 
+    let imageUrl = undefined;
+    if (showcaseImageFile) {
+      // Convert file to data URL for simple storage
+      imageUrl = await new Promise<string>((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target?.result as string);
+        reader.readAsDataURL(showcaseImageFile);
+      });
+    }
+
     const cleanData = {
       ...data,
-      imageUrl: data.imageUrl || undefined,
+      imageUrl: imageUrl || undefined,
       clientType: "Personal", // Default value since we removed this field
     };
     
@@ -112,7 +129,7 @@ export default function CreatePage() {
         category: "Project Launch",
         isShowcase: true,
         isPrivate: false,
-        imageUrl: data.imageUrl || undefined,
+        imageUrl: imageUrl || undefined,
       };
       
       await apiRequest('POST', '/api/feed-items', feedData);
@@ -249,6 +266,7 @@ export default function CreatePage() {
                     onChange={(e) => {
                       const file = e.target.files?.[0];
                       if (file) {
+                        setShipImageFile(file);
                         console.log('Ship image selected:', file.name);
                       }
                     }}
@@ -263,7 +281,9 @@ export default function CreatePage() {
                       <div className="text-sm">
                         <span className="font-semibold text-primary">Click to upload</span> or drag image
                       </div>
-                      <p className="text-xs text-muted-foreground font-mono">PNG, JPG, GIF up to 10MB</p>
+                      <p className="text-xs text-muted-foreground font-mono">
+                        {shipImageFile ? `Selected: ${shipImageFile.name}` : "PNG, JPG, GIF up to 10MB"}
+                      </p>
                     </div>
                   </label>
                 </div>
@@ -392,6 +412,7 @@ export default function CreatePage() {
                     onChange={(e) => {
                       const file = e.target.files?.[0];
                       if (file) {
+                        setShowcaseImageFile(file);
                         console.log('Showcase image selected:', file.name);
                       }
                     }}
@@ -406,7 +427,9 @@ export default function CreatePage() {
                       <div className="text-sm">
                         <span className="font-semibold text-primary">Click to upload</span> or drag and drop
                       </div>
-                      <p className="text-xs text-muted-foreground font-mono">PNG, JPG, GIF up to 10MB</p>
+                      <p className="text-xs text-muted-foreground font-mono">
+                        {showcaseImageFile ? `Selected: ${showcaseImageFile.name}` : "PNG, JPG, GIF up to 10MB"}
+                      </p>
                     </div>
                   </label>
                 </div>
