@@ -112,13 +112,14 @@ export function FeedTab() {
                     className="overflow-hidden"
                   >
                     <div className="pl-7 pb-4 pt-2" data-testid={`feed-item-content-${item.id}`}>
+                      {/* Display multiple images if available */}
                       {(item.imageUrls && item.imageUrls.length > 0) ? (
                         <div className={`mb-3 ${item.imageUrls.length === 1 ? 'max-w-md' : 'grid grid-cols-2 gap-2 max-w-2xl'}`}>
                           {item.imageUrls.map((imageUrl, index) => (
                             <img 
                               key={index}
                               src={imageUrl} 
-                              alt={`${item.title} ${index + 1}`}
+                              alt={`${item.title} image ${index + 1}`}
                               className="w-full h-48 object-cover rounded-lg"
                             />
                           ))}
