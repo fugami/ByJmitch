@@ -12,6 +12,7 @@ export const feedItems = pgTable("feed_items", {
   isPrivate: boolean("is_private").default(false).notNull(),
   details: jsonb("details"),
   imageUrl: text("image_url"),
+  imageUrls: jsonb("image_urls").$type<string[]>(),
   timestamp: timestamp("timestamp").defaultNow().notNull(),
 });
 
@@ -22,6 +23,7 @@ export const showcaseProjects = pgTable("showcase_projects", {
   projectType: text("project_type").notNull(),
   clientType: text("client_type").notNull(), // "Client" or "Personal"
   imageUrl: text("image_url"),
+  imageUrls: jsonb("image_urls").$type<string[]>(),
   date: text("date").notNull(),
   duration: text("duration"),
   tools: text("tools"),

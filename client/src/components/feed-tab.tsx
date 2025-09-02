@@ -1,16 +1,22 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { FeedItem } from "@shared/schema";
+import { FeedItem, ShowcaseProject } from "@shared/schema";
 import { Heatmap } from "./heatmap";
-import { Star, ChevronDown } from "lucide-react";
+import { Star, ChevronDown, BarChart3, PieChart } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Button } from "@/components/ui/button";
 
 export function FeedTab() {
   const { data: feedItems, isLoading } = useQuery<FeedItem[]>({
     queryKey: ['/api/feed-items'],
   });
+  
+  const { data: showcaseProjects } = useQuery<ShowcaseProject[]>({
+    queryKey: ['/api/showcase-projects'],
+  });
 
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
+  const [analyticsView, setAnalyticsView] = useState<'ships' | 'all'>('ships');
 
   const toggleItem = (id: string) => {
     const newExpanded = new Set(expandedItems);
@@ -81,7 +87,7 @@ export function FeedTab() {
                   </span>
                 </div>
                 <div className="flex items-center space-x-3 flex-shrink-0">
-                  <span className="text-xs text-muted-foreground font-mono w-8 text-right">
+                  <span className="text-xs text-muted-foreground font-mono w-10 text-right">
                     {formatTimestamp(item.timestamp)}
                   </span>
                   {!item.isPrivate && (
@@ -106,7 +112,18 @@ export function FeedTab() {
                     className="overflow-hidden"
                   >
                     <div className="pl-7 pb-4 pt-2" data-testid={`feed-item-content-${item.id}`}>
-                      {item.imageUrl && (
+                      {(item.imageUrls && item.imageUrls.length > 0) ? (
+                        <div className={`mb-3 ${item.imageUrls.length === 1 ? 'max-w-md' : 'grid grid-cols-2 gap-2 max-w-2xl'}`}>
+                          {item.imageUrls.map((imageUrl, index) => (
+                            <img 
+                              key={index}
+                              src={imageUrl} 
+                              alt={`${item.title} ${index + 1}`}
+                              className="w-full h-48 object-cover rounded-lg"
+                            />
+                          ))}
+                        </div>
+                      ) : item.imageUrl && (
                         <img 
                           src={item.imageUrl} 
                           alt={item.title}
@@ -141,10 +158,98 @@ export function FeedTab() {
         </div>
       </div>
 
-      {/* Sidebar with Heatmap */}
+      {/* Sidebar with Analytics */}
       <div className="lg:col-span-1">
-        <div className="sticky top-24">
+        <div className="sticky top-24 space-y-6">
           <Heatmap />
+          
+          {/* Quick Stats */}
+          <div className="bg-card border border-border rounded-lg p-4">
+            <h3 className="text-sm font-bold text-primary uppercase tracking-wide mb-4">QUICK STATS</h3>
+            <div className="space-y-3">
+              <div className="flex justify-between">
+                <span className="text-xs text-muted-foreground font-mono">TOTAL SHIPS:</span>
+                <span className="text-xs font-mono">{feedItems?.filter(item => !item.isShowcase).length || 0}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-xs text-muted-foreground font-mono">SHOWCASES:</span>
+                <span className="text-xs font-mono">{showcaseProjects?.length || 0}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-xs text-muted-foreground font-mono">THIS WEEK:</span>
+                <span className="text-xs font-mono">
+                  {feedItems?.filter(item => {
+                    const itemDate = new Date(item.timestamp);
+                    const weekAgo = new Date();
+                    weekAgo.setDate(weekAgo.getDate() - 7);
+                    return itemDate >= weekAgo && !item.isShowcase;
+                  }).length || 0}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-xs text-muted-foreground font-mono">PRIVATE:</span>
+                <span className="text-xs font-mono">{feedItems?.filter(item => item.isPrivate).length || 0}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Type Breakdown */}
+          <div className="bg-card border border-border rounded-lg p-4">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-sm font-bold text-primary uppercase tracking-wide">TYPE BREAKDOWN</h3>
+              <div className="flex space-x-1">
+                <Button
+                  size="sm"
+                  variant={analyticsView === 'ships' ? 'default' : 'ghost'}
+                  onClick={() => setAnalyticsView('ships')}
+                  className="h-6 px-2 text-xs"
+                >
+                  SHIPS
+                </Button>
+                <Button
+                  size="sm"
+                  variant={analyticsView === 'all' ? 'default' : 'ghost'}
+                  onClick={() => setAnalyticsView('all')}
+                  className="h-6 px-2 text-xs"
+                >
+                  ALL
+                </Button>
+              </div>
+            </div>
+            
+            <div className="space-y-2">
+              {(() => {
+                const items = analyticsView === 'ships' 
+                  ? feedItems?.filter(item => !item.isShowcase) || []
+                  : [...(feedItems || []), ...(showcaseProjects?.map(p => ({ category: p.projectType })) || [])];
+                
+                const typeCounts = items.reduce((acc, item) => {
+                  const category = 'category' in item ? item.category : item.projectType;
+                  acc[category] = (acc[category] || 0) + 1;
+                  return acc;
+                }, {} as Record<string, number>);
+                
+                const total = Object.values(typeCounts).reduce((sum, count) => sum + count, 0);
+                
+                return Object.entries(typeCounts)
+                  .sort(([,a], [,b]) => b - a)
+                  .map(([type, count]) => (
+                    <div key={type} className="space-y-1">
+                      <div className="flex justify-between text-xs">
+                        <span className="font-mono uppercase">{type}:</span>
+                        <span className="font-mono">{count}</span>
+                      </div>
+                      <div className="w-full bg-muted rounded-full h-1.5">
+                        <div 
+                          className="bg-accent h-1.5 rounded-full transition-all duration-500"
+                          style={{ width: `${(count / total) * 100}%` }}
+                        />
+                      </div>
+                    </div>
+                  ));
+              })()}
+            </div>
+          </div>
         </div>
       </div>
     </div>
