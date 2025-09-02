@@ -4,7 +4,7 @@ import { ShowcaseProject } from "@shared/schema";
 import { motion } from "framer-motion";
 import { ArrowLeft, Calendar, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useRef } from "react";
+import { useRef, useEffect } from "react";
 
 export default function ProjectDetail() {
   const { id } = useParams<{ id: string }>();
@@ -22,45 +22,7 @@ export default function ProjectDetail() {
     navigate('/');
   };
 
-  const toggleAudioPlayback = () => {
-    if (audioRef.current) {
-      if (isPlayingAudio) {
-        audioRef.current.pause();
-      } else {
-        audioRef.current.play();
-      }
-      setIsPlayingAudio(!isPlayingAudio);
-    }
-  };
 
-  const handleAudioEnded = () => {
-    setIsPlayingAudio(false);
-  };
-
-  const handleOrganizeTranscript = () => {
-    organizeTranscriptMutation.mutate();
-  };
-
-  const handleCopyOrganizedTranscript = async () => {
-    if (organizedTranscript) {
-      await navigator.clipboard.writeText(organizedTranscript);
-      setCopySuccess(true);
-      setTimeout(() => setCopySuccess(false), 2000);
-    }
-  };
-
-  const handleReorganizeTranscript = () => {
-    setOrganizedTranscript(null);
-    organizeTranscriptMutation.mutate();
-  };
-
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (audio) {
-      audio.addEventListener('ended', handleAudioEnded);
-      return () => audio.removeEventListener('ended', handleAudioEnded);
-    }
-  }, []);
 
   const formatDate = (dateStr: string) => {
     let date: Date;
