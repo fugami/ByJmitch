@@ -113,21 +113,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const transcriptionResult = await transcribeAudio(audioBuffer, filename || 'recording.webm');
       
-      let organizedTranscript = null;
-      try {
-        // Automatically organize the transcript if project data is provided
-        if (projectData && transcriptionResult.text) {
-          const organizationResult = await organizeTranscript(transcriptionResult.text, projectData);
-          organizedTranscript = organizationResult.content;
-        }
-      } catch (organizationError) {
-        console.warn("Failed to auto-organize transcript:", organizationError);
-        // Continue with just the transcription if organization fails
-      }
-      
+      // Only return transcription - organization will be handled separately
       res.json({
-        ...transcriptionResult,
-        organizedTranscript
+        ...transcriptionResult
       });
     } catch (error) {
       console.error("Transcription endpoint error:", error);

@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { apiRequest } from "@/lib/queryClient";
 import { VoiceRecorder } from "@/components/ui/voice-recorder";
@@ -21,6 +21,8 @@ export default function CreatePage() {
   const [showcaseVoiceRecording, setShowcaseVoiceRecording] = useState<Blob | null>(null);
   const [showcaseTranscript, setShowcaseTranscript] = useState<string | null>(null);
   const [showcaseOrganizedTranscript, setShowcaseOrganizedTranscript] = useState<string | null>(null);
+  const [isOrganizingTranscript, setIsOrganizingTranscript] = useState(false);
+  const [organizationError, setOrganizationError] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
   // Ship form
@@ -67,9 +69,51 @@ export default function CreatePage() {
       queryClient.invalidateQueries({ queryKey: ['/api/feed-items'] });
       showcaseForm.reset();
       setShowcaseImageFiles([]);
+      setShowcaseVoiceRecording(null);
+      setShowcaseTranscript(null);
+      setShowcaseOrganizedTranscript(null);
+      setIsOrganizingTranscript(false);
+      setOrganizationError(null);
       navigate('/');
     },
   });
+
+  // Function to organize transcript
+  const organizeTranscript = async (transcript: string) => {
+    setIsOrganizingTranscript(true);
+    setOrganizationError(null);
+
+    try {
+      const response = await apiRequest('POST', '/api/organize-transcript', {
+        transcript,
+        projectData: {
+          title: showcaseForm.watch('title'),
+          projectType: showcaseForm.watch('projectType'),
+          date: showcaseForm.watch('date'),
+          clientType: "Personal"
+        }
+      });
+
+      setShowcaseOrganizedTranscript(response.content);
+      showcaseForm.setValue("description", response.content);
+      showcaseForm.trigger("description");
+    } catch (error) {
+      console.error('Organization error:', error);
+      setOrganizationError('Failed to organize transcript. You can still edit the raw transcript below.');
+      // Fallback to raw transcript
+      showcaseForm.setValue("description", transcript);
+      showcaseForm.trigger("description");
+    } finally {
+      setIsOrganizingTranscript(false);
+    }
+  };
+
+  // Function to manually reorganize transcript
+  const handleReorganizeTranscript = async () => {
+    if (showcaseTranscript) {
+      await organizeTranscript(showcaseTranscript);
+    }
+  };
 
   const onSubmitShip = async (data: any) => {
     // Validate required fields
@@ -514,13 +558,14 @@ export default function CreatePage() {
                 </Label>
                 <div className="mt-1">
                   <VoiceRecorder
-                    onRecordingComplete={(audioBlob, transcript, organizedTranscript) => {
+                    onRecordingComplete={async (audioBlob, transcript) => {
                       setShowcaseVoiceRecording(audioBlob);
                       setShowcaseTranscript(transcript || null);
-                      setShowcaseOrganizedTranscript(organizedTranscript || null);
-                      const description = organizedTranscript || transcript || "Voice recording captured";
-                      showcaseForm.setValue("description", description);
-                      showcaseForm.trigger("description");
+                      
+                      if (transcript) {
+                        // Auto-organize the transcript
+                        await organizeTranscript(transcript);
+                      }
                     }}
                     projectData={{
                       title: showcaseForm.watch('title'),
@@ -535,6 +580,72 @@ export default function CreatePage() {
                   <p className="text-sm text-destructive mt-1">
                     Voice description is required
                   </p>
+                )}
+
+                {/* Raw Transcript Display */}
+                {showcaseTranscript && (
+                  <div className="mt-4 p-4 bg-gray-900 rounded-lg edgy-border border-gray-700">
+                    <h4 className="text-sm font-bold text-cyan-400 uppercase tracking-wide mb-2">Raw Transcript</h4>
+                    <p className="text-gray-300 text-sm leading-relaxed whitespace-pre-wrap">
+                      {showcaseTranscript}
+                    </p>
+                  </div>
+                )}
+
+                {/* Organization Process */}
+                {isOrganizingTranscript && (
+                  <div className="mt-4 p-4 bg-gray-900 rounded-lg edgy-border border-cyan-500/20">
+                    <div className="flex items-center gap-3">
+                      <div className="animate-spin w-4 h-4 border-2 border-cyan-400 border-t-transparent rounded-full"></div>
+                      <span className="text-cyan-400 text-sm font-medium">Organizing transcript...</span>
+                    </div>
+                    <p className="text-gray-400 text-xs mt-1">AI is consolidating ideas and adding structure</p>
+                  </div>
+                )}
+
+                {/* Organization Error */}
+                {organizationError && (
+                  <div className="mt-4 p-4 bg-red-950/50 border border-red-500/50 rounded-lg">
+                    <p className="text-red-400 text-sm">
+                      {organizationError}
+                    </p>
+                  </div>
+                )}
+
+                {/* Organized Transcript Editing */}
+                {showcaseOrganizedTranscript && (
+                  <div className="mt-4 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-sm font-bold text-cyan-400 uppercase tracking-wide">
+                        Organized Description (Editable)
+                      </Label>
+                      <Button
+                        type="button"
+                        onClick={handleReorganizeTranscript}
+                        variant="outline"
+                        size="sm"
+                        disabled={isOrganizingTranscript}
+                        className="text-xs h-7 bg-black text-cyan-400 border-cyan-500 hover:bg-cyan-500/10 edgy-border"
+                        data-testid="button-reorganize"
+                      >
+                        Reorganize
+                      </Button>
+                    </div>
+                    <Textarea
+                      value={showcaseOrganizedTranscript}
+                      onChange={(e) => {
+                        setShowcaseOrganizedTranscript(e.target.value);
+                        showcaseForm.setValue("description", e.target.value);
+                        showcaseForm.trigger("description");
+                      }}
+                      className="min-h-[200px] edgy-border bg-gray-900 text-gray-300"
+                      placeholder="Edit your organized transcript..."
+                      data-testid="textarea-organized-transcript"
+                    />
+                    <p className="text-xs text-gray-400">
+                      Edit the organized content above before saving your project
+                    </p>
+                  </div>
                 )}
               </div>
 
