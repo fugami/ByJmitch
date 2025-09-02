@@ -1,73 +1,30 @@
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ShowcaseProject } from "@shared/schema";
-import { Star, ChevronDown, Palette, Code, Monitor, BarChart3, Package, GraduationCap } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 
 export function ShowcaseTab() {
   const { data: projects, isLoading } = useQuery<ShowcaseProject[]>({
     queryKey: ['/api/showcase-projects'],
   });
 
-  const [expandedProjects, setExpandedProjects] = useState<Set<string>>(new Set());
-
-  const toggleProject = (id: string) => {
-    const newExpanded = new Set(expandedProjects);
-    if (newExpanded.has(id)) {
-      newExpanded.delete(id);
-    } else {
-      newExpanded.add(id);
-    }
-    setExpandedProjects(newExpanded);
-  };
-
-  const getIcon = (projectType: string) => {
-    switch (projectType.toLowerCase()) {
-      case 'ui/ux design':
-        return <Palette className="w-5 h-5" />;
-      case 'mobile app':
-        return <Monitor className="w-5 h-5" />;
-      case 'web platform':
-        return <Code className="w-5 h-5" />;
-      case 'data viz':
-        return <BarChart3 className="w-5 h-5" />;
-      case 'design system':
-        return <Package className="w-5 h-5" />;
-      case 'edtech':
-        return <GraduationCap className="w-5 h-5" />;
-      default:
-        return <Code className="w-5 h-5" />;
-    }
-  };
-
   const getProjectTypeColor = (type: string) => {
     const colors: Record<string, string> = {
-      'UI/UX Design': 'bg-primary/10 text-primary border-primary/20',
-      'Mobile App': 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 border-green-200 dark:border-green-800',
-      'Web Platform': 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200 border-purple-200 dark:border-purple-800',
-      'Data Viz': 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 border-blue-200 dark:border-blue-800',
-      'Design System': 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200 border-orange-200 dark:border-orange-800',
-      'EdTech': 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800'
+      'UI/UX Design': 'from-blue-600 to-purple-600',
+      'Mobile App': 'from-green-600 to-emerald-600',
+      'Web Platform': 'from-purple-600 to-pink-600',
+      'Data Viz': 'from-cyan-600 to-blue-600',
+      'Design System': 'from-orange-600 to-red-600',
+      'EdTech': 'from-emerald-600 to-teal-600'
     };
-    return colors[type] || 'bg-muted text-muted-foreground border-border';
-  };
-
-  const getClientTypeColor = (type: string) => {
-    return type === 'Client' 
-      ? 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300 border-blue-200 dark:border-blue-800'
-      : 'bg-gray-50 text-gray-700 dark:bg-gray-900 dark:text-gray-300 border-gray-200 dark:border-gray-700';
+    return colors[type] || 'from-gray-600 to-gray-700';
   };
 
   if (isLoading) {
     return (
-      <div>
-        <div className="mb-8">
-          <h2 className="text-2xl font-semibold mb-2">Showcase Projects</h2>
-          <p className="text-muted-foreground">A collection of my recent creative projects and collaborations</p>
-        </div>
-        <div className="space-y-4">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="animate-pulse bg-card border border-border rounded-lg p-6 h-32"></div>
+      <div className="min-h-screen">
+        <div className="space-y-8">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="h-96 bg-gradient-to-br from-gray-200 to-gray-300 dark:from-gray-800 dark:to-gray-900 animate-pulse rounded-none"></div>
           ))}
         </div>
       </div>
@@ -75,137 +32,171 @@ export function ShowcaseTab() {
   }
 
   return (
-    <div>
-      <div className="mb-8">
-        <h2 className="text-2xl font-semibold mb-2">Showcase Projects</h2>
-        <p className="text-muted-foreground">A collection of my recent creative projects and collaborations</p>
+    <div className="min-h-screen -mx-4 sm:-mx-6 lg:-mx-8">
+      {/* Header */}
+      <div className="px-4 sm:px-6 lg:px-8 mb-16">
+        <div className="text-center max-w-2xl mx-auto">
+          <h2 className="text-5xl font-light tracking-tight text-foreground mb-4">Portfolio</h2>
+          <div className="w-24 h-px bg-gradient-to-r from-transparent via-foreground to-transparent mx-auto mb-6"></div>
+          <p className="text-lg text-muted-foreground font-light leading-relaxed">
+            Selected works that define creative exploration and technical mastery
+          </p>
+        </div>
       </div>
 
-      <div className="space-y-4">
-        {projects?.map((project) => (
-          <div key={project.id} className="bg-card border border-border rounded-lg hover:shadow-md transition-all">
-            <div 
-              className="p-6 cursor-pointer"
-              onClick={() => toggleProject(project.id)}
-              data-testid={`showcase-project-${project.id}`}
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex items-start space-x-4 flex-1">
-                  <div className="w-12 h-12 bg-amber-100 dark:bg-amber-900 rounded-lg flex items-center justify-center mt-1 flex-shrink-0">
-                    <Star className="w-6 h-6 text-amber-600 dark:text-amber-400" />
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center space-x-3 mb-2">
-                      <h3 className="text-xl font-semibold text-foreground" data-testid={`project-title-${project.id}`}>
-                        {project.title}
-                      </h3>
-                      <div className="text-muted-foreground">
-                        {getIcon(project.projectType)}
-                      </div>
-                    </div>
-                    <p className="text-muted-foreground mb-4 leading-relaxed max-w-3xl" data-testid={`project-description-${project.id}`}>
-                      {project.description}
-                    </p>
-                    <div className="flex items-center space-x-3">
-                      <span className={`text-sm px-3 py-1 rounded-full border ${getProjectTypeColor(project.projectType)}`}>
-                        {project.projectType}
-                      </span>
-                      <span className={`text-sm px-3 py-1 rounded-full border ${getClientTypeColor(project.clientType)}`}>
-                        {project.clientType}
-                      </span>
-                      <span className="text-sm text-muted-foreground" data-testid={`project-date-${project.id}`}>
-                        {project.date}
-                      </span>
-                      {project.duration && (
-                        <span className="text-sm text-muted-foreground">
-                          • {project.duration}
-                        </span>
-                      )}
-                    </div>
-                  </div>
+      {/* Projects Grid */}
+      <div className="space-y-0">
+        {projects?.map((project, index) => (
+          <motion.div
+            key={project.id}
+            initial={{ opacity: 0, y: 60 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: index * 0.1 }}
+            viewport={{ once: true, margin: "-100px" }}
+            className="group relative h-screen flex items-center overflow-hidden"
+            data-testid={`showcase-project-${project.id}`}
+          >
+            {/* Background Image */}
+            <div className="absolute inset-0 w-full h-full">
+              {project.imageUrl ? (
+                <div className="relative w-full h-full">
+                  <img 
+                    src={project.imageUrl}
+                    alt={project.title}
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-black/40 group-hover:bg-black/60 transition-colors duration-500"></div>
                 </div>
-                <motion.div
-                  animate={{ rotate: expandedProjects.has(project.id) ? 180 : 0 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <ChevronDown className="w-5 h-5 text-muted-foreground" />
-                </motion.div>
-              </div>
+              ) : (
+                <div className={`w-full h-full bg-gradient-to-br ${getProjectTypeColor(project.projectType)} opacity-90`}>
+                  <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors duration-500"></div>
+                </div>
+              )}
             </div>
 
-            <AnimatePresence>
-              {expandedProjects.has(project.id) && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.3, ease: "easeInOut" }}
-                  className="overflow-hidden"
+            {/* Content */}
+            <div className="relative z-10 w-full px-4 sm:px-6 lg:px-8">
+              <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
+                <motion.div 
+                  initial={{ opacity: 0, x: -50 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.8, delay: 0.2 }}
+                  className="space-y-6"
                 >
-                  <div className="px-6 pb-6 pt-0 border-t border-border" data-testid={`project-content-${project.id}`}>
-                    {project.imageUrl && (
-                      <img 
-                        src={project.imageUrl} 
-                        alt={project.title}
-                        className="w-full max-w-2xl h-64 object-cover rounded-lg mb-4 mt-4"
-                      />
-                    )}
-                    
-                    <div className="grid md:grid-cols-2 gap-6">
-                      <div className="space-y-3">
-                        {project.tools && (
-                          <div>
-                            <h4 className="text-sm font-medium text-foreground mb-1">Tools & Technologies</h4>
-                            <p className="text-sm text-muted-foreground">{project.tools}</p>
-                          </div>
-                        )}
-                        
-                        {project.duration && (
-                          <div>
-                            <h4 className="text-sm font-medium text-foreground mb-1">Project Duration</h4>
-                            <p className="text-sm text-muted-foreground">{project.duration}</p>
-                          </div>
-                        )}
-                      </div>
+                  <div className="space-y-2">
+                    <div className="flex items-center space-x-3 mb-4">
+                      <span className="text-xs tracking-widest uppercase text-white/70 font-medium">
+                        {project.projectType}
+                      </span>
+                      <div className="w-8 h-px bg-white/30"></div>
+                      <span className="text-xs tracking-widest uppercase text-white/70 font-medium">
+                        {project.clientType}
+                      </span>
+                    </div>
+                    <h3 className="text-4xl lg:text-6xl font-light text-white leading-tight tracking-tight" data-testid={`project-title-${project.id}`}>
+                      {project.title}
+                    </h3>
+                  </div>
+                  
+                  <p className="text-lg lg:text-xl text-white/90 font-light leading-relaxed max-w-lg" data-testid={`project-description-${project.id}`}>
+                    {project.description}
+                  </p>
 
-                      {project.stats && (
-                        <div className="space-y-3">
-                          <h4 className="text-sm font-medium text-foreground mb-1">Project Stats</h4>
-                          <div className="space-y-2">
-                            {project.stats.downloads && (
-                              <div className="flex items-center justify-between">
-                                <span className="text-sm text-muted-foreground">Downloads</span>
-                                <span className="text-sm font-medium">{project.stats.downloads}</span>
-                              </div>
-                            )}
-                            {project.stats.rating && (
-                              <div className="flex items-center justify-between">
-                                <span className="text-sm text-muted-foreground">Rating</span>
-                                <div className="flex items-center space-x-1">
-                                  <Star className="w-3 h-3 text-amber-500" />
-                                  <span className="text-sm font-medium">{project.stats.rating}</span>
-                                </div>
-                              </div>
-                            )}
-                          </div>
+                  <div className="flex items-center space-x-6 pt-4">
+                    <span className="text-sm text-white/60 font-mono tracking-wide" data-testid={`project-date-${project.id}`}>
+                      {project.date}
+                    </span>
+                    {project.duration && (
+                      <span className="text-sm text-white/60 font-mono tracking-wide">
+                        {project.duration}
+                      </span>
+                    )}
+                  </div>
+
+                  {project.stats && (
+                    <div className="flex items-center space-x-8 pt-6">
+                      {project.stats.downloads && (
+                        <div className="text-center">
+                          <div className="text-2xl font-light text-white">{project.stats.downloads}</div>
+                          <div className="text-xs text-white/60 uppercase tracking-wide">Downloads</div>
+                        </div>
+                      )}
+                      {project.stats.rating && (
+                        <div className="text-center">
+                          <div className="text-2xl font-light text-white">{project.stats.rating}</div>
+                          <div className="text-xs text-white/60 uppercase tracking-wide">Rating</div>
                         </div>
                       )}
                     </div>
-                  </div>
+                  )}
                 </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+
+                {project.tools && (
+                  <motion.div 
+                    initial={{ opacity: 0, x: 50 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.8, delay: 0.4 }}
+                    className="lg:text-right"
+                  >
+                    <div className="space-y-3">
+                      <h4 className="text-sm uppercase tracking-widest text-white/70 font-medium">Technology Stack</h4>
+                      <div className="space-y-2">
+                        {project.tools.split(', ').map((tool, i) => (
+                          <motion.div
+                            key={tool}
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.6, delay: 0.5 + (i * 0.1) }}
+                            className="text-white/90 font-light text-lg"
+                          >
+                            {tool.trim()}
+                          </motion.div>
+                        ))}
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </div>
+            </div>
+
+            {/* Scroll Indicator */}
+            {index < (projects?.length || 0) - 1 && (
+              <motion.div 
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                className="absolute bottom-8 right-8 text-white/60"
+              >
+                <div className="w-px h-16 bg-gradient-to-b from-white/60 to-transparent"></div>
+              </motion.div>
+            )}
+          </motion.div>
         ))}
       </div>
 
-      <div className="mt-12 text-center">
-        <button 
-          className="bg-primary text-primary-foreground px-6 py-3 rounded-lg font-medium hover:bg-primary/90 transition-colors"
-          data-testid="button-view-all-projects"
-        >
-          View All Projects
-        </button>
+      {/* Footer CTA */}
+      <div className="h-screen flex items-center justify-center bg-foreground text-background">
+        <div className="text-center space-y-8">
+          <motion.h3 
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="text-4xl lg:text-6xl font-light tracking-tight"
+          >
+            Let's Create Together
+          </motion.h3>
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+          >
+            <button 
+              className="border border-background/30 text-background px-8 py-4 text-lg font-light tracking-wide hover:bg-background hover:text-foreground transition-all duration-300"
+              data-testid="button-contact"
+            >
+              Start a Project
+            </button>
+          </motion.div>
+        </div>
       </div>
     </div>
   );

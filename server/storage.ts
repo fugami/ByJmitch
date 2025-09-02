@@ -38,6 +38,7 @@ export class MemStorage implements IStorage {
         description: "Completed a 1,200-word draft on \"Design Systems in Modern Web Development\" covering component libraries, token systems, and scalability patterns.",
         category: "Writing",
         isShowcase: false,
+        isPrivate: false,
         details: {
           wordCount: 1247,
           status: "Ready for review"
@@ -48,6 +49,7 @@ export class MemStorage implements IStorage {
         description: "Complete UI/UX redesign of a project management dashboard with improved data visualization, streamlined navigation, and modern component library implementation.",
         category: "UI/UX Design",
         isShowcase: true,
+        isPrivate: false,
         imageUrl: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400",
         details: {
           duration: "3 weeks",
@@ -61,6 +63,7 @@ export class MemStorage implements IStorage {
         description: "Built a lightweight CSS animation library focusing on micro-interactions and scroll-triggered animations. Includes 15 pre-built animations and a simple API.",
         category: "Development",
         isShowcase: false,
+        isPrivate: false,
         details: {
           packageName: "@jordan/animate",
           size: "2.3KB gzipped",
@@ -72,6 +75,7 @@ export class MemStorage implements IStorage {
         description: "A mindfulness and meditation app with guided sessions, progress tracking, and beautiful ambient soundscapes. Built with React Native and launched on both iOS and Android.",
         category: "Mobile App",
         isShowcase: true,
+        isPrivate: false,
         imageUrl: "https://images.unsplash.com/photo-1544027993-37dbfe43562a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400",
         details: {
           downloads: "1.2K downloads",
@@ -80,15 +84,32 @@ export class MemStorage implements IStorage {
         }
       },
       {
+        title: "Jordan worked on a confidential client project",
+        description: null,
+        category: "Development",
+        isShowcase: false,
+        isPrivate: true,
+        details: null
+      },
+      {
         title: "Jordan recorded a design system workshop",
         description: "45-minute workshop covering the fundamentals of building scalable design systems, including token architecture, component documentation, and team adoption strategies.",
         category: "Education",
         isShowcase: false,
+        isPrivate: false,
         details: {
           duration: "45 minutes",
           attendees: "87 participants",
           platform: "YouTube Live"
         }
+      },
+      {
+        title: "Jordan attended a private strategy meeting",
+        description: null,
+        category: "Business",
+        isShowcase: false,
+        isPrivate: true,
+        details: null
       }
     ];
 

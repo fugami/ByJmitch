@@ -64,15 +64,19 @@ export function FeedTab() {
           {feedItems?.map((item) => (
             <div key={item.id} className="group">
               <div 
-                className="flex items-center justify-between py-3 px-0 cursor-pointer hover:bg-muted/30 rounded-sm transition-colors"
-                onClick={() => toggleItem(item.id)}
+                className={`flex items-center justify-between py-3 px-0 transition-colors ${
+                  item.isPrivate ? 'opacity-60' : 'cursor-pointer hover:bg-muted/30 rounded-sm'
+                }`}
+                onClick={() => !item.isPrivate && toggleItem(item.id)}
                 data-testid={`feed-item-${item.id}`}
               >
                 <div className="flex items-center space-x-3 flex-1">
                   {item.isShowcase && (
                     <Star className="w-4 h-4 text-amber-500 flex-shrink-0" />
                   )}
-                  <span className="text-foreground font-light leading-relaxed">
+                  <span className={`font-light leading-relaxed ${
+                    item.isPrivate ? 'text-muted-foreground italic' : 'text-foreground'
+                  }`}>
                     {item.title}
                   </span>
                 </div>
@@ -80,18 +84,20 @@ export function FeedTab() {
                   <span className="text-xs text-muted-foreground font-mono">
                     {formatTimestamp(item.timestamp)}
                   </span>
-                  <motion.div
-                    animate={{ rotate: expandedItems.has(item.id) ? 180 : 0 }}
-                    transition={{ duration: 0.2 }}
-                    className="opacity-0 group-hover:opacity-100 transition-opacity"
-                  >
-                    <ChevronDown className="w-4 h-4 text-muted-foreground" />
-                  </motion.div>
+                  {!item.isPrivate && (
+                    <motion.div
+                      animate={{ rotate: expandedItems.has(item.id) ? 180 : 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <ChevronDown className="w-4 h-4 text-muted-foreground" />
+                    </motion.div>
+                  )}
                 </div>
               </div>
 
               <AnimatePresence>
-                {expandedItems.has(item.id) && (
+                {expandedItems.has(item.id) && !item.isPrivate && (
                   <motion.div
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: "auto", opacity: 1 }}

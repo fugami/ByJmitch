@@ -9,6 +9,7 @@ export const feedItems = pgTable("feed_items", {
   description: text("description"),
   category: text("category").notNull(),
   isShowcase: boolean("is_showcase").default(false).notNull(),
+  isPrivate: boolean("is_private").default(false).notNull(),
   details: jsonb("details"),
   imageUrl: text("image_url"),
   timestamp: timestamp("timestamp").defaultNow().notNull(),
