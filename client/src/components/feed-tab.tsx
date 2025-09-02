@@ -226,7 +226,7 @@ export function FeedTab() {
             <div className="space-y-3">
               <div className="flex justify-between">
                 <span className="text-xs text-muted-foreground font-mono">TOTAL:</span>
-                <span className="text-xs font-mono">{feedItems?.filter(item => !item.isShowcase).length || 0}</span>
+                <span className="text-xs font-mono">{feedItems?.filter(item => !item.isShowcase).length || 0} SHIPS</span>
               </div>
               
               <div className="flex justify-between">
@@ -237,7 +237,7 @@ export function FeedTab() {
                     const weekAgo = new Date();
                     weekAgo.setDate(weekAgo.getDate() - 7);
                     return itemDate >= weekAgo && !item.isShowcase;
-                  }).length || 0}
+                  }).length || 0} SHIPS
                 </span>
               </div>
               <div className="flex justify-between">
