@@ -92,9 +92,7 @@ export function FeedTab() {
                   {item.type === 'showcase' && (
                     <Star className="w-4 h-4 text-amber-500 flex-shrink-0" />
                   )}
-                  <span className={`font-light leading-relaxed ${
-                    item.isPrivate || !hasExpandableContent(item) ? 'text-muted-foreground' : 'text-foreground'
-                  }`}>
+                  <span className="font-light leading-relaxed text-[#000000]">
                     {item.type === 'showcase' ? `Jordan shipped ${item.title}` : item.title}
                   </span>
                 </div>
@@ -128,7 +126,7 @@ export function FeedTab() {
                     <div className="pl-7 pb-4 pt-2" data-testid={`feed-item-content-${item.id}`}>
                       {item.type === 'showcase' ? (
                         // Showcase projects: only show images and view more button
-                        <div>
+                        (<div>
                           {/* Display multiple images if available */}
                           {(item.imageUrls && item.imageUrls.length > 0) ? (
                             <div className={`mb-3 ${item.imageUrls.length === 1 ? 'max-w-md' : 'grid grid-cols-2 gap-2 max-w-2xl'}`}>
@@ -156,10 +154,10 @@ export function FeedTab() {
                           >
                             View More
                           </Button>
-                        </div>
+                        </div>)
                       ) : (
                         // Ship posts: show all content
-                        <div>
+                        (<div>
                           {/* Display multiple images if available */}
                           {(item.imageUrls && item.imageUrls.length > 0) ? (
                             <div className={`mb-3 ${item.imageUrls.length === 1 ? 'max-w-md' : 'grid grid-cols-2 gap-2 max-w-2xl'}`}>
@@ -179,19 +177,16 @@ export function FeedTab() {
                               className="w-full max-w-md h-48 object-cover rounded-lg mb-3"
                             />
                           )}
-                          
                           {item.voiceRecordingUrl && (
                             <div className="mb-3">
                               <AudioPlayer audioUrl={item.voiceRecordingUrl} />
                             </div>
                           )}
-                          
                           {item.description && (
                             <p className="text-muted-foreground font-light leading-relaxed mb-3 max-w-lg">
                               {item.description}
                             </p>
                           )}
-
                           {item.details && (
                             <div className="space-y-1 text-sm">
                               {typeof item.details === 'object' && Object.entries(item.details).map(([key, value]) => (
@@ -204,7 +199,7 @@ export function FeedTab() {
                               ))}
                             </div>
                           )}
-                        </div>
+                        </div>)
                       )}
                     </div>
                   </motion.div>
@@ -214,7 +209,6 @@ export function FeedTab() {
           ))}
         </div>
       </div>
-
       {/* Sidebar with Analytics */}
       <div className="lg:col-span-1">
         <div className="sticky top-24 space-y-6">
