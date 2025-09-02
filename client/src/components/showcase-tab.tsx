@@ -22,14 +22,52 @@ export function ShowcaseTab() {
     return `${monthNum}${shortYear}25`;
   };
 
-  // Sample additional images for the hover effect
-  const sampleImages = [
-    "https://images.unsplash.com/photo-1626785774625-0b1c2c4eab67?w=150&h=150&fit=crop",
-    "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150&h=150&fit=crop", 
-    "https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=150&h=150&fit=crop",
-    "https://images.unsplash.com/photo-1607706189992-eae578626c86?w=150&h=150&fit=crop",
-    "https://images.unsplash.com/photo-1618556450991-2f1af64e8191?w=150&h=150&fit=crop"
-  ];
+  // Project-specific preview images
+  const getProjectImages = (project: ShowcaseProject, index: number): string[] => {
+    const imageSets = [
+      // TaskFlow Dashboard - UI/UX focused
+      [
+        "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=150&h=150&fit=crop",
+        "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=150&h=150&fit=crop",
+        "https://images.unsplash.com/photo-1553877522-43269d4ea984?w=150&h=150&fit=crop",
+        "https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?w=150&h=150&fit=crop"
+      ],
+      // Mindful Moments - App screenshots
+      [
+        "https://images.unsplash.com/photo-1544027993-37dbfe43562a?w=150&h=150&fit=crop",
+        "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=150&h=150&fit=crop",
+        "https://images.unsplash.com/photo-1512486130939-2c4f79935e4f?w=150&h=150&fit=crop"
+      ],
+      // Artisan Marketplace - E-commerce
+      [
+        "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=150&h=150&fit=crop",
+        "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=150&h=150&fit=crop",
+        "https://images.unsplash.com/photo-1556742111-a301076d9d18?w=150&h=150&fit=crop",
+        "https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=150&h=150&fit=crop",
+        "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=150&h=150&fit=crop"
+      ],
+      // FinanceFlow Analytics - Data viz
+      [
+        "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=150&h=150&fit=crop",
+        "https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?w=150&h=150&fit=crop"
+      ],
+      // DesignSystem Pro - Design system
+      [
+        "https://images.unsplash.com/photo-1559028006-448665bd7c7f?w=150&h=150&fit=crop",
+        "https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?w=150&h=150&fit=crop",
+        "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=150&h=150&fit=crop",
+        "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=150&h=150&fit=crop"
+      ],
+      // EduFlow Learning - Education
+      [
+        "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=150&h=150&fit=crop",
+        "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=150&h=150&fit=crop",
+        "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=150&h=150&fit=crop"
+      ]
+    ];
+
+    return imageSets[index % imageSets.length] || imageSets[0];
+  };
 
   if (isLoading) {
     return (
@@ -69,43 +107,48 @@ export function ShowcaseTab() {
 
           {/* Images */}
           <div className="w-16 h-16 flex-shrink-0 mr-8 relative overflow-hidden">
-            {/* Default image - grayscale and compressed */}
-            <motion.div
-              className="absolute inset-0"
-              initial={false}
-              animate={{
-                x: 0,
-                width: "100%"
-              }}
-              transition={{ duration: 0.3, ease: "easeOut" }}
-            >
-              <img 
-                src={project.imageUrl || sampleImages[index % sampleImages.length]}
-                alt={project.title}
-                className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-300"
-              />
-            </motion.div>
+            {(() => {
+              const projectImages = getProjectImages(project, index);
+              const imageCount = projectImages.length;
+              
+              return (
+                <>
+                  {/* Default state - single grayscale image */}
+                  <motion.div
+                    className="absolute inset-0 group-hover:opacity-0"
+                    transition={{ duration: 0.2 }}
+                  >
+                    <img 
+                      src={project.imageUrl || projectImages[0]}
+                      alt=""
+                      className="w-full h-full object-cover grayscale select-none pointer-events-none"
+                      draggable={false}
+                    />
+                  </motion.div>
 
-            {/* Expanded images on hover */}
-            <motion.div
-              className="absolute inset-0 flex opacity-0 group-hover:opacity-100"
-              initial={false}
-              animate={{
-                x: 0,
-                width: "400%"
-              }}
-              transition={{ duration: 0.3, ease: "easeOut", delay: 0.1 }}
-            >
-              {sampleImages.slice(0, 4).map((img, i) => (
-                <div key={i} className="w-1/4 h-full flex-shrink-0">
-                  <img 
-                    src={img}
-                    alt={`${project.title} preview ${i + 1}`}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              ))}
-            </motion.div>
+                  {/* Expanded images on hover */}
+                  <motion.div
+                    className="absolute inset-0 flex opacity-0 group-hover:opacity-100"
+                    style={{ width: `${imageCount * 100}%` }}
+                    animate={{ 
+                      x: 0
+                    }}
+                    transition={{ duration: 0.3, ease: "easeOut" }}
+                  >
+                    {projectImages.map((img, i) => (
+                      <div key={i} className="h-full flex-shrink-0" style={{ width: `${100 / imageCount}%` }}>
+                        <img 
+                          src={img}
+                          alt=""
+                          className="w-full h-full object-cover select-none pointer-events-none"
+                          draggable={false}
+                        />
+                      </div>
+                    ))}
+                  </motion.div>
+                </>
+              );
+            })()}
           </div>
 
           {/* Project Title */}
