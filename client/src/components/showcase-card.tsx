@@ -45,9 +45,11 @@ export function ShowcaseCard({ project }: ShowcaseCardProps) {
         </p>
         <div className="flex items-center justify-between">
           <div className="flex space-x-2">
-            <span className={`text-xs px-2 py-1 rounded ${getProjectTypeColor(project.projectType)}`}>
-              {project.projectType}
-            </span>
+            {project.categories?.map((category, index) => (
+              <span key={index} className={`text-xs px-2 py-1 rounded ${getProjectTypeColor(category)}`}>
+                {category}
+              </span>
+            ))}
             <span className="text-xs bg-muted text-muted-foreground px-2 py-1 rounded">
               {project.clientType}
             </span>

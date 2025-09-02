@@ -64,14 +64,14 @@ export function AdminPage() {
       setEditData({
         title: item.title,
         description: item.description || '',
-        category: (item as FeedItem).category,
+        categories: (item as FeedItem).categories || [],
       });
     } else {
       setEditingShowcase(item.id);
       setEditData({
         title: item.title,
         description: item.description || '',
-        projectType: (item as ShowcaseProject).projectType,
+        categories: (item as ShowcaseProject).categories || [],
         date: (item as ShowcaseProject).date,
       });
     }
@@ -189,13 +189,22 @@ export function AdminPage() {
                   <div>
                     <Label>Category</Label>
                     {editingFeedItem === item.id ? (
-                      <Input
-                        value={editData.category || ''}
-                        onChange={(e) => setEditData({...editData, category: e.target.value})}
-                        data-testid={`input-category-${item.id}`}
-                      />
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium">Categories (comma-separated):</label>
+                        <Input
+                          value={Array.isArray(editData.categories) ? editData.categories.join(', ') : ''}
+                          onChange={(e) => setEditData({...editData, categories: e.target.value.split(', ').filter(c => c.trim())})}
+                          data-testid={`input-category-${item.id}`}
+                        />
+                      </div>
                     ) : (
-                      <p className="text-sm text-muted-foreground">{item.category}</p>
+                      <div className="flex flex-wrap gap-1">
+                        {item.categories?.map((category, index) => (
+                          <span key={index} className="text-xs bg-primary/10 text-primary px-2 py-1 rounded">
+                            {category}
+                          </span>
+                        ))}
+                      </div>
                     )}
                   </div>
                   <div>
@@ -283,13 +292,22 @@ export function AdminPage() {
                   <div>
                     <Label>Project Type</Label>
                     {editingShowcase === project.id ? (
-                      <Input
-                        value={editData.category || ''}
-                        onChange={(e) => setEditData({...editData, category: e.target.value})}
-                        data-testid={`input-type-${project.id}`}
-                      />
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium">Categories (comma-separated):</label>
+                        <Input
+                          value={Array.isArray(editData.categories) ? editData.categories.join(', ') : ''}
+                          onChange={(e) => setEditData({...editData, categories: e.target.value.split(', ').filter(c => c.trim())})}
+                          data-testid={`input-type-${project.id}`}
+                        />
+                      </div>
                     ) : (
-                      <p className="text-sm text-muted-foreground">{project.category}</p>
+                      <div className="flex flex-wrap gap-1">
+                        {project.categories?.map((category, index) => (
+                          <span key={index} className="text-xs bg-primary/10 text-primary px-2 py-1 rounded">
+                            {category}
+                          </span>
+                        ))}
+                      </div>
                     )}
                   </div>
                   <div>

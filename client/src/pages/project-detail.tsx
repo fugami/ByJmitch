@@ -136,9 +136,11 @@ export default function ProjectDetail() {
                 <span>{project.duration}</span>
               </div>
             )}
-            <div className="px-3 py-1 bg-card border border-border rounded-full text-xs font-medium">
-              {project.category}
-            </div>
+            {project.categories?.map((category, index) => (
+              <div key={index} className="px-3 py-1 bg-card border border-border rounded-full text-xs font-medium">
+                {category}
+              </div>
+            ))}
             <div className="px-3 py-1 bg-card border border-border rounded-full text-xs font-medium">
               {project.clientType}
             </div>

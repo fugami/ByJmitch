@@ -68,7 +68,7 @@ export function FeedItemComponent({ item }: FeedItemProps) {
               <Star className="w-4 h-4 text-amber-600 dark:text-amber-400" />
             ) : (
               <div className="text-secondary-foreground">
-                {getIcon(item.category)}
+                {getIcon(item.categories?.[0] || 'default')}
               </div>
             )}
           </div>
@@ -83,9 +83,11 @@ export function FeedItemComponent({ item }: FeedItemProps) {
                   Showcase
                 </span>
               )}
-              <span className={`text-xs px-2 py-1 rounded ${getProjectTypeColor(item.category)}`}>
-                {item.category}
-              </span>
+              {item.categories?.map((category, index) => (
+                <span key={index} className={`text-xs px-2 py-1 rounded ${getProjectTypeColor(category)}`}>
+                  {category}
+                </span>
+              ))}
             </div>
           </div>
         </div>

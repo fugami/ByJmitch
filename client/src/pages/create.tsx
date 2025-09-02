@@ -7,10 +7,33 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { MultiSelect } from "@/components/ui/multi-select";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { apiRequest } from "@/lib/queryClient";
 import { VoiceRecorder } from "@/components/ui/voice-recorder";
+
+// Category options for both ship and showcase
+const SHIP_CATEGORY_OPTIONS = [
+  { value: "video", label: "Video" },
+  { value: "photography", label: "Photography" },
+  { value: "design", label: "Design" },
+  { value: "writing", label: "Writing" },
+  { value: "website", label: "Website" },
+  { value: "morning-pages", label: "Morning Pages" },
+];
+
+const SHOWCASE_CATEGORY_OPTIONS = [
+  { value: "UI/UX Design", label: "UI/UX Design" },
+  { value: "Mobile App", label: "Mobile App" },
+  { value: "Web Platform", label: "Web Platform" },
+  { value: "Data Viz", label: "Data Visualization" },
+  { value: "Design System", label: "Design System" },
+  { value: "EdTech", label: "Education Technology" },
+  { value: "E-commerce", label: "E-commerce" },
+  { value: "Marketing", label: "Marketing" },
+  { value: "Analytics", label: "Analytics" },
+];
 
 export default function CreatePage() {
   const [, navigate] = useLocation();
@@ -29,13 +52,13 @@ export default function CreatePage() {
   const shipForm = useForm<{
     title: string;
     description: string;
-    practiceType: string;
+    categories: string[];
     isPrivate: boolean;
   }>({
     defaultValues: {
       title: "",
       description: "",
-      practiceType: "",
+      categories: [],
       isPrivate: false,
     },
   });
@@ -45,7 +68,8 @@ export default function CreatePage() {
     defaultValues: {
       title: "",
       description: "",
-      category: "",
+      categories: [],
+      clientType: "Personal",
       date: "",
       imageUrl: "",
     },
@@ -87,9 +111,9 @@ export default function CreatePage() {
         transcript,
         projectData: {
           title: showcaseForm.watch('title'),
-          category: showcaseForm.watch('category'),
+          categories: showcaseForm.watch('categories'),
           date: showcaseForm.watch('date'),
-          clientType: "Personal"
+          clientType: showcaseForm.watch('clientType')
         }
       });
 
@@ -117,8 +141,8 @@ export default function CreatePage() {
 
   const onSubmitShip = async (data: any) => {
     // Validate required fields
-    if (!data.practiceType) {
-      shipForm.setError("practiceType", { type: "required", message: "Practice type is required" });
+    if (!data.categories || data.categories.length === 0) {
+      shipForm.setError("categories", { type: "required", message: "At least one category is required" });
       return;
     }
 
@@ -171,7 +195,7 @@ export default function CreatePage() {
     const cleanData = {
       title: title,
       description: data.description || undefined,
-      category: data.practiceType,
+      categories: data.categories,
       isShowcase: false,
       isPrivate: data.isPrivate || false,
       imageUrl: imageUrls[0], // Use first image for now
@@ -185,8 +209,8 @@ export default function CreatePage() {
     showcaseForm.clearErrors("root");
     
     // Validate required fields
-    if (!data.category) {
-      showcaseForm.setError("category", { type: "required", message: "Project type is required" });
+    if (!data.categories || data.categories.length === 0) {
+      showcaseForm.setError("categories", { type: "required", message: "At least one category is required" });
       return;
     }
 
@@ -403,30 +427,20 @@ export default function CreatePage() {
               </div>
 
               <div>
-                <Label htmlFor="ship-practice-type" className="text-sm font-bold text-primary uppercase tracking-wide">
-                  PRACTICE TYPE *
+                <Label htmlFor="ship-categories" className="text-sm font-bold text-primary uppercase tracking-wide">
+                  CATEGORIES *
                 </Label>
-                <Select onValueChange={(value) => {
-                  shipForm.setValue("practiceType", value);
-                  shipForm.trigger("practiceType");
-                }}>
-                  <SelectTrigger className="mt-1 edgy-border" data-testid="select-ship-practice-type">
-                    <SelectValue placeholder="Select practice type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="video">VIDEO</SelectItem>
-                    <SelectItem value="photography">PHOTOGRAPHY</SelectItem>
-                    <SelectItem value="design">DESIGN</SelectItem>
-                    <SelectItem value="writing">WRITING</SelectItem>
-                    <SelectItem value="website">WEBSITE</SelectItem>
-                    <SelectItem value="morning-pages">MORNING PAGES</SelectItem>
-                  </SelectContent>
-                </Select>
-                {shipForm.formState.errors.practiceType && (
-                  <p className="text-sm text-destructive mt-1">
-                    Practice type is required
-                  </p>
-                )}
+                <MultiSelect
+                  options={SHIP_CATEGORY_OPTIONS}
+                  selectedValues={shipForm.watch("categories") || []}
+                  onSelectionChange={(values) => {
+                    shipForm.setValue("categories", values);
+                    shipForm.trigger("categories");
+                  }}
+                  placeholder="Select practice categories..."
+                  className="mt-1"
+                  error={shipForm.formState.errors.categories?.message}
+                />
               </div>
 
               <div>
@@ -656,31 +670,22 @@ export default function CreatePage() {
               </div>
 
               <div>
-                <Label htmlFor="showcase-type" className="text-sm font-bold text-primary uppercase tracking-wide">
-                  PROJECT TYPE *
+                <Label htmlFor="showcase-categories" className="text-sm font-bold text-primary uppercase tracking-wide">
+                  PROJECT CATEGORIES *
                 </Label>
-                <Select onValueChange={(value) => {
-                  showcaseForm.setValue("category", value);
-                  showcaseForm.clearErrors("category"); // Clear any existing errors
-                  showcaseForm.clearErrors("root"); // Clear root errors too
-                  showcaseForm.trigger("category"); // Trigger validation
-                }}>
-                  <SelectTrigger className="mt-1 edgy-border" data-testid="select-showcase-type">
-                    <SelectValue placeholder="Select type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="video">VIDEO</SelectItem>
-                    <SelectItem value="photography">PHOTOGRAPHY</SelectItem>
-                    <SelectItem value="design">DESIGN</SelectItem>
-                    <SelectItem value="writing">WRITING</SelectItem>
-                    <SelectItem value="website">WEBSITE</SelectItem>
-                  </SelectContent>
-                </Select>
-                {showcaseForm.formState.errors.category && (
-                  <p className="text-sm text-destructive mt-1">
-                    Project type is required
-                  </p>
-                )}
+                <MultiSelect
+                  options={SHOWCASE_CATEGORY_OPTIONS}
+                  selectedValues={showcaseForm.watch("categories") || []}
+                  onSelectionChange={(values) => {
+                    showcaseForm.setValue("categories", values);
+                    showcaseForm.clearErrors("categories");
+                    showcaseForm.clearErrors("root");
+                    showcaseForm.trigger("categories");
+                  }}
+                  placeholder="Select project categories..."
+                  className="mt-1"
+                  error={showcaseForm.formState.errors.categories?.message}
+                />
               </div>
 
               <div>

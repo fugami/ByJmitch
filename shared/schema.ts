@@ -9,7 +9,7 @@ export const posts = pgTable("posts", {
   title: text("title").notNull(),
   description: text("description"),
   type: text("type").notNull(), // "ship" or "showcase"
-  category: text("category"), // For both ship and showcase posts
+  categories: jsonb("categories").$type<string[]>().notNull(), // For both ship and showcase posts
   clientType: text("client_type"), // For showcase posts - "Client" or "Personal"
   isPrivate: boolean("is_private").default(false).notNull(),
   details: jsonb("details"), // For ship posts - flexible metadata
@@ -72,7 +72,7 @@ export const insertPostSchema = createInsertSchema(posts).omit({
 
 export const insertShipPostSchema = insertPostSchema.extend({
   type: z.literal("ship"),
-  category: z.string().min(1),
+  categories: z.array(z.string()).min(1, "At least one category is required"),
 }).omit({
   clientType: true,
   organizedTranscript: true,
@@ -84,7 +84,7 @@ export const insertShipPostSchema = insertPostSchema.extend({
 
 export const insertShowcasePostSchema = insertPostSchema.extend({
   type: z.literal("showcase"),
-  category: z.string().min(1),
+  categories: z.array(z.string()).min(1, "At least one category is required"),
   clientType: z.string().min(1),
   date: z.string().min(1),
 }).omit({
