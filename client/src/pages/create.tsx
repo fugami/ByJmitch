@@ -19,7 +19,7 @@ const SHIP_CATEGORY_OPTIONS = [
   { value: "photography", label: "Photography" },
   { value: "design", label: "Design" },
   { value: "writing", label: "Writing" },
-  { value: "website", label: "Website" },
+  { value: "web-dev", label: "Web Dev" },
   { value: "morning-pages", label: "Morning Pages" },
 ];
 
