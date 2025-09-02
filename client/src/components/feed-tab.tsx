@@ -97,9 +97,7 @@ export function FeedTab() {
                   </span>
                 </div>
                 <div className="flex items-center space-x-3 flex-shrink-0 text-[#000000]">
-                  <span className={`text-xs text-muted-foreground font-mono w-10 text-right ${
-                    !item.isPrivate && hasExpandableContent(item) ? '' : 'mr-7'
-                  }`}>
+                  <span className="text-xs font-mono w-10 text-right text-[#000000]">
                     {formatTimestamp(item.timestamp)}
                   </span>
                   {!item.isPrivate && hasExpandableContent(item) && (
