@@ -25,7 +25,7 @@ INSTRUCTIONS:
 - Remove filler words like "I guess", "you know", "um", "uh", "like", "so", "basically"
 - Remove transitional phrases like "I'll start off by", "let me talk about", "I think", "I mean"
 - Create logical section headers based on content themes (e.g., "Team", "Inspiration", "Process", "Challenges", "Results", "Tools", "Learnings")
-- Convert information into clean bullet points under each header
+- Convert information into clean bullet points under each header when relevant
 - Preserve all important technical details, names, and insights
 - Remove redundant or unclear statements
 - Keep the essential meaning and enthusiasm while making it concise
