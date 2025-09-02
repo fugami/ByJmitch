@@ -225,7 +225,7 @@ export function FeedTab() {
             <h3 className="text-sm font-bold text-primary uppercase tracking-wide mb-4">QUICK STATS</h3>
             <div className="space-y-3">
               <div className="flex justify-between">
-                <span className="text-xs text-muted-foreground font-mono">TOTAL SHIPS:</span>
+                <span className="text-xs text-muted-foreground font-mono">TOTAL:</span>
                 <span className="text-xs font-mono">{feedItems?.filter(item => !item.isShowcase).length || 0}</span>
               </div>
               
