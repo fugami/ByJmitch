@@ -19,6 +19,7 @@ export default function CreatePage() {
   const [showcaseImageFiles, setShowcaseImageFiles] = useState<File[]>([]);
   const [dragOver, setDragOver] = useState<string | null>(null);
   const [showcaseVoiceRecording, setShowcaseVoiceRecording] = useState<Blob | null>(null);
+  const [showcaseTranscript, setShowcaseTranscript] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
   // Ship form
@@ -197,10 +198,11 @@ export default function CreatePage() {
 
     const cleanData = {
       ...data,
-      description: showcaseVoiceRecording ? "Voice recording captured" : data.description,
+      description: showcaseTranscript || (showcaseVoiceRecording ? "Voice recording captured" : data.description),
       imageUrl: imageUrls[0] || undefined,
       imageUrls: imageUrls,
       voiceRecordingUrl: voiceRecordingUrl,
+      transcript: showcaseTranscript,
       clientType: "Personal", // Default value since we removed this field
     };
     
@@ -217,6 +219,7 @@ export default function CreatePage() {
         imageUrl: imageUrls[0] || undefined,
         imageUrls: imageUrls,
         voiceRecordingUrl: voiceRecordingUrl,
+        transcript: showcaseTranscript,
       };
       
       await apiRequest('POST', '/api/feed-items', feedData);
@@ -509,9 +512,11 @@ export default function CreatePage() {
                 </Label>
                 <div className="mt-1">
                   <VoiceRecorder
-                    onRecordingComplete={(audioBlob) => {
+                    onRecordingComplete={(audioBlob, transcript) => {
                       setShowcaseVoiceRecording(audioBlob);
-                      showcaseForm.setValue("description", "Voice recording captured");
+                      setShowcaseTranscript(transcript || null);
+                      const description = transcript || "Voice recording captured";
+                      showcaseForm.setValue("description", description);
                       showcaseForm.trigger("description");
                     }}
                     className="edgy-border"

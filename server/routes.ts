@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertFeedItemSchema, insertShowcaseProjectSchema, insertActivityDataSchema } from "@shared/schema";
+import { transcribeAudio } from "./transcription";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Feed Items
@@ -80,6 +81,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(activityData);
     } catch (error) {
       res.status(400).json({ message: "Failed to update activity data" });
+    }
+  });
+
+  // Transcription endpoint
+  app.post("/api/transcribe", async (req, res) => {
+    try {
+      const { audioData, filename } = req.body;
+      
+      if (!audioData) {
+        return res.status(400).json({ message: "No audio data provided" });
+      }
+
+      // Convert base64 data URL to buffer
+      const base64Data = audioData.split(',')[1]; // Remove data URL prefix
+      const audioBuffer = Buffer.from(base64Data, 'base64');
+      
+      const result = await transcribeAudio(audioBuffer, filename || 'recording.webm');
+      
+      res.json(result);
+    } catch (error) {
+      console.error("Transcription endpoint error:", error);
+      res.status(500).json({ 
+        message: "Failed to transcribe audio",
+        error: (error as Error).message 
+      });
     }
   });
 

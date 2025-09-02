@@ -1,9 +1,10 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Mic, Square, Play, Pause } from "lucide-react";
+import { Mic, Square, Play, Pause, RotateCcw } from "lucide-react";
 import { Button } from "./button";
+import { Textarea } from "./textarea";
 
 interface VoiceRecorderProps {
-  onRecordingComplete: (audioBlob: Blob) => void;
+  onRecordingComplete: (audioBlob: Blob, transcript?: string) => void;
   className?: string;
 }
 
@@ -16,6 +17,9 @@ export const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
   const [duration, setDuration] = useState(0);
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [isTranscribing, setIsTranscribing] = useState(false);
+  const [transcript, setTranscript] = useState<string>("");
+  const [transcriptionError, setTranscriptionError] = useState<string | null>(null);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -49,7 +53,7 @@ export const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
         }
       };
 
-      mediaRecorder.onstop = () => {
+      mediaRecorder.onstop = async () => {
         const blob = new Blob(chunksRef.current, { type: "audio/webm" });
         setAudioBlob(blob);
         
@@ -58,10 +62,12 @@ export const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
         
         const url = URL.createObjectURL(blob);
         setAudioUrl(url);
-        onRecordingComplete(blob);
         
         // Stop all tracks to release microphone
         stream.getTracks().forEach(track => track.stop());
+        
+        // Start transcription
+        await transcribeRecording(blob);
       };
 
       mediaRecorder.start();
@@ -105,6 +111,52 @@ export const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
 
   const handleAudioEnded = () => {
     setIsPlaying(false);
+  };
+
+  const transcribeRecording = async (blob: Blob) => {
+    setIsTranscribing(true);
+    setTranscriptionError(null);
+
+    try {
+      // Convert blob to data URL
+      const dataUrl = await new Promise<string>((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.readAsDataURL(blob);
+      });
+
+      // Send to transcription endpoint
+      const response = await fetch('/api/transcribe', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          audioData: dataUrl,
+          filename: 'recording.webm'
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Transcription failed: ${response.statusText}`);
+      }
+
+      const result = await response.json();
+      setTranscript(result.text);
+      onRecordingComplete(blob, result.text);
+    } catch (error) {
+      console.error('Transcription error:', error);
+      setTranscriptionError((error as Error).message);
+      onRecordingComplete(blob); // Still call callback without transcript
+    } finally {
+      setIsTranscribing(false);
+    }
+  };
+
+  const retryTranscription = () => {
+    if (audioBlob) {
+      transcribeRecording(audioBlob);
+    }
   };
 
   return (
@@ -186,6 +238,55 @@ export const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
           <p className="text-sm text-muted-foreground">
             Voice recording captured ({(audioBlob.size / 1024).toFixed(1)} KB)
           </p>
+        </div>
+      )}
+
+      {/* Transcription Loading State */}
+      {isTranscribing && (
+        <div className="flex items-center gap-2 p-3 bg-blue-50 dark:bg-blue-950 rounded-lg">
+          <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+          <span className="text-sm text-blue-700 dark:text-blue-300">
+            Transcribing your voice recording...
+          </span>
+        </div>
+      )}
+
+      {/* Transcription Result */}
+      {transcript && (
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-foreground">
+            Transcription:
+          </label>
+          <Textarea
+            value={transcript}
+            readOnly
+            rows={4}
+            className="bg-muted/50 border-border text-sm"
+            placeholder="Transcript will appear here..."
+            data-testid="textarea-transcript"
+          />
+        </div>
+      )}
+
+      {/* Transcription Error */}
+      {transcriptionError && (
+        <div className="p-3 bg-red-50 dark:bg-red-950 rounded-lg">
+          <div className="flex items-center justify-between">
+            <span className="text-sm text-red-700 dark:text-red-300">
+              Transcription failed: {transcriptionError}
+            </span>
+            <Button
+              type="button"
+              onClick={retryTranscription}
+              variant="outline"
+              size="sm"
+              className="flex items-center gap-1"
+              data-testid="button-retry-transcription"
+            >
+              <RotateCcw className="w-3 h-3" />
+              Retry
+            </Button>
+          </div>
         </div>
       )}
     </div>

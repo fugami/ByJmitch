@@ -14,6 +14,7 @@ export const feedItems = pgTable("feed_items", {
   imageUrl: text("image_url"),
   imageUrls: jsonb("image_urls").$type<string[]>(),
   voiceRecordingUrl: text("voice_recording_url"),
+  transcript: text("transcript"),
   timestamp: timestamp("timestamp").defaultNow().notNull(),
 });
 
@@ -26,6 +27,7 @@ export const showcaseProjects = pgTable("showcase_projects", {
   imageUrl: text("image_url"),
   imageUrls: jsonb("image_urls").$type<string[]>(),
   voiceRecordingUrl: text("voice_recording_url"),
+  transcript: text("transcript"),
   date: text("date").notNull(),
   duration: text("duration"),
   tools: text("tools"),
