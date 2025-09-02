@@ -1,6 +1,6 @@
 import { useParams, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { ShowcaseProject } from "@shared/schema";
+import { Post } from "@shared/schema";
 import { motion } from "framer-motion";
 import { ArrowLeft, Calendar, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -11,8 +11,8 @@ export default function ProjectDetail() {
   const [, navigate] = useLocation();
   const audioRef = useRef<HTMLAudioElement>(null);
 
-  const { data: project, isLoading, error } = useQuery<ShowcaseProject>({
-    queryKey: ['/api/showcase-projects', id],
+  const { data: project, isLoading, error } = useQuery<Post>({
+    queryKey: ['/api/posts', id],
     enabled: !!id,
   });
 

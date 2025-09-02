@@ -12,8 +12,8 @@ export function FeedTab() {
     queryKey: ['/api/posts'],
   });
 
-  // Filter posts by type
-  const feedItems = allPosts?.filter(post => post.type === 'ship') || [];
+  // Show all posts in the feed (both ships and showcase projects)
+  const feedItems = allPosts || [];
   const showcaseProjects = allPosts?.filter(post => post.type === 'showcase') || [];
 
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
