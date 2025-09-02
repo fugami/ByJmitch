@@ -1,11 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { ShowcaseProject } from "@shared/schema";
 import { motion } from "framer-motion";
+import { useLocation } from "wouter";
 
 export function ShowcaseTab() {
   const { data: projects, isLoading } = useQuery<ShowcaseProject[]>({
     queryKey: ['/api/showcase-projects'],
   });
+  const [, navigate] = useLocation();
 
   const formatDate = (dateStr: string) => {
     // Handle both "Dec 2023" format and ISO date format
@@ -166,6 +168,7 @@ export function ShowcaseTab() {
             {/* Action Button */}
             <button 
               className="mt-2 px-4 py-2 bg-primary text-primary-foreground text-xs hover:bg-accent transition-colors duration-200 font-bold tracking-widest uppercase edgy-border"
+              onClick={() => navigate(`/showcase/${project.id}`)}
               data-testid={`button-view-project-${project.id}`}
             >
               VIEW

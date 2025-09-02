@@ -8,6 +8,7 @@ export interface IStorage {
   
   // Showcase Projects
   getShowcaseProjects(): Promise<ShowcaseProject[]>;
+  getShowcaseProjectById(id: string): Promise<ShowcaseProject | null>;
   createShowcaseProject(project: InsertShowcaseProject): Promise<ShowcaseProject>;
   
   // Activity Data
@@ -182,7 +183,7 @@ export class MemStorage implements IStorage {
         isShowcase: item.isShowcase ?? false,
         isPrivate: item.isPrivate ?? false,
         imageUrl: item.imageUrl ?? null,
-        imageUrls: item.imageUrls ?? null,
+        imageUrls: (item.imageUrls as string[]) ?? null,
         voiceRecordingUrl: item.voiceRecordingUrl ?? null,
         transcript: item.transcript ?? null,
         timestamp: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000),
@@ -202,7 +203,7 @@ export class MemStorage implements IStorage {
         date: project.date,
         duration: project.duration ?? null,
         imageUrl: project.imageUrl ?? null,
-        imageUrls: project.imageUrls ?? null,
+        imageUrls: (project.imageUrls as string[]) ?? null,
         voiceRecordingUrl: project.voiceRecordingUrl ?? null,
         transcript: project.transcript ?? null,
         tools: project.tools ?? null,
@@ -246,7 +247,7 @@ export class MemStorage implements IStorage {
       isShowcase: insertItem.isShowcase ?? false,
       isPrivate: insertItem.isPrivate ?? false,
       imageUrl: insertItem.imageUrl ?? null,
-      imageUrls: insertItem.imageUrls ?? null,
+      imageUrls: (insertItem.imageUrls as string[]) ?? null,
       voiceRecordingUrl: insertItem.voiceRecordingUrl ?? null,
       transcript: insertItem.transcript ?? null,
       timestamp: new Date(),
@@ -276,6 +277,10 @@ export class MemStorage implements IStorage {
     return Array.from(this.showcaseProjects.values());
   }
 
+  async getShowcaseProjectById(id: string): Promise<ShowcaseProject | null> {
+    return this.showcaseProjects.get(id) || null;
+  }
+
   async createShowcaseProject(insertProject: InsertShowcaseProject): Promise<ShowcaseProject> {
     const id = randomUUID();
     const showcaseProject: ShowcaseProject = {
@@ -287,7 +292,7 @@ export class MemStorage implements IStorage {
       date: insertProject.date,
       duration: insertProject.duration ?? null,
       imageUrl: insertProject.imageUrl ?? null,
-      imageUrls: insertProject.imageUrls ?? null,
+      imageUrls: (insertProject.imageUrls as string[]) ?? null,
       voiceRecordingUrl: insertProject.voiceRecordingUrl ?? null,
       transcript: insertProject.transcript ?? null,
       tools: insertProject.tools ?? null,

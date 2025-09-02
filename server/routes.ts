@@ -39,6 +39,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/showcase-projects/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const project = await storage.getShowcaseProjectById(id);
+      if (!project) {
+        return res.status(404).json({ message: "Project not found" });
+      }
+      res.json(project);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch project" });
+    }
+  });
+
   app.post("/api/showcase-projects", async (req, res) => {
     try {
       console.log("Received showcase project data:", JSON.stringify(req.body, null, 2));
