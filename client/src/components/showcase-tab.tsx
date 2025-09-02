@@ -72,6 +72,17 @@ export function ShowcaseTab() {
     );
   }
 
+  // Show empty state if no projects
+  if (projects.length === 0) {
+    return (
+      <div className="flex items-center justify-center py-32">
+        <p className="text-muted-foreground text-lg font-mono">
+          There's nothing here yet
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-0 font-mono">
       {projects?.map((project, index) => (
