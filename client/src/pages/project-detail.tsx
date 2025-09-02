@@ -50,10 +50,10 @@ export default function ProjectDetail() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-black text-white flex items-center justify-center">
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
         <div className="text-center">
-          <div className="w-8 h-8 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin mb-4 mx-auto" />
-          <p className="text-gray-400">Loading project details...</p>
+          <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin mb-4 mx-auto" />
+          <p className="text-muted-foreground">Loading project details...</p>
         </div>
       </div>
     );
@@ -61,14 +61,14 @@ export default function ProjectDetail() {
 
   if (error || !project) {
     return (
-      <div className="min-h-screen bg-black text-white flex items-center justify-center">
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
         <div className="text-center">
           <h1 className="text-2xl font-bold mb-4">Project Not Found</h1>
-          <p className="text-gray-400 mb-6">The project you're looking for doesn't exist.</p>
+          <p className="text-muted-foreground mb-6">The project you're looking for doesn't exist.</p>
           <Button
             onClick={handleBackToShowcase}
             variant="outline"
-            className="edgy-border bg-black text-cyan-400 border-cyan-500 hover:bg-cyan-500/10"
+            className="edgy-border"
             data-testid="button-back-error"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
@@ -86,23 +86,23 @@ export default function ProjectDetail() {
     : [];
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen bg-background text-foreground">
       {/* Header */}
-      <div className="border-b border-gray-800">
+      <div className="border-b border-border">
         <div className="max-w-6xl mx-auto px-4 py-4">
           <div className="flex items-center gap-4">
             <Button
               onClick={handleBackToShowcase}
               variant="ghost"
               size="sm"
-              className="text-gray-400 hover:text-cyan-400 hover:bg-cyan-500/10"
+              className="text-muted-foreground hover:text-primary"
               data-testid="button-back-showcase"
             >
               <ArrowLeft className="w-4 h-4 mr-1" />
               Showcase
             </Button>
-            <span className="text-gray-600">/</span>
-            <span className="text-cyan-400 font-medium">{project.title}</span>
+            <span className="text-muted-foreground">/</span>
+            <span className="text-accent font-medium">{project.title}</span>
           </div>
         </div>
       </div>
@@ -117,7 +117,7 @@ export default function ProjectDetail() {
         {/* Project Header */}
         <div className="mb-8">
           <motion.h1 
-            className="text-4xl font-bold mb-4 bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 bg-clip-text text-transparent"
+            className="text-4xl font-bold mb-4 text-primary"
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.2 }}
@@ -125,7 +125,7 @@ export default function ProjectDetail() {
             {project.title}
           </motion.h1>
           
-          <div className="flex items-center gap-6 text-sm text-gray-400 mb-6">
+          <div className="flex items-center gap-6 text-sm text-muted-foreground mb-6">
             <div className="flex items-center gap-2">
               <Calendar className="w-4 h-4" />
               <span>{formatDate(project.date)}</span>
@@ -136,10 +136,10 @@ export default function ProjectDetail() {
                 <span>{project.duration}</span>
               </div>
             )}
-            <div className="px-3 py-1 bg-gray-800 rounded-full text-xs font-medium">
+            <div className="px-3 py-1 bg-card border border-border rounded-full text-xs font-medium">
               {project.category}
             </div>
-            <div className="px-3 py-1 bg-gray-800 rounded-full text-xs font-medium">
+            <div className="px-3 py-1 bg-card border border-border rounded-full text-xs font-medium">
               {project.clientType}
             </div>
           </div>
@@ -153,12 +153,12 @@ export default function ProjectDetail() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
           >
-            <h2 className="text-xl font-semibold mb-4 text-cyan-400">Project Gallery</h2>
+            <h2 className="text-xl font-semibold mb-4 text-primary">Project Gallery</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {allImages.map((imageUrl, index) => (
                 <motion.div
                   key={index}
-                  className="relative group overflow-hidden rounded-lg edgy-border border-gray-700 hover:border-cyan-500/50 transition-colors"
+                  className="relative group overflow-hidden rounded-lg edgy-border border-border hover:border-accent/50 transition-colors"
                   whileHover={{ scale: 1.02 }}
                   transition={{ type: "spring", stiffness: 300 }}
                 >
@@ -184,32 +184,32 @@ export default function ProjectDetail() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
         >
-          <h2 className="text-xl font-semibold mb-4 text-cyan-400">Description</h2>
-          <div className="p-6 bg-gray-900 rounded-lg edgy-border border-gray-700">
+          <h2 className="text-xl font-semibold mb-4 text-primary">Description</h2>
+          <div className="p-6 bg-card rounded-lg edgy-border border-border">
             {project.organizedTranscript ? (
               <div className="prose prose-invert prose-cyan max-w-none">
                 <div className="text-gray-300 whitespace-pre-wrap leading-relaxed">
                   {project.organizedTranscript.split('\n').map((line, index) => {
                     if (line.startsWith('# ')) {
-                      return <h1 key={index} className="text-2xl font-bold text-cyan-400 mb-4 mt-6 first:mt-0">{line.slice(2)}</h1>;
+                      return <h1 key={index} className="text-2xl font-bold text-primary mb-4 mt-6 first:mt-0">{line.slice(2)}</h1>;
                     } else if (line.startsWith('## ')) {
-                      return <h2 key={index} className="text-xl font-semibold text-cyan-300 mb-3 mt-5">{line.slice(3)}</h2>;
+                      return <h2 key={index} className="text-xl font-semibold text-primary mb-3 mt-5">{line.slice(3)}</h2>;
                     } else if (line.startsWith('### ')) {
-                      return <h3 key={index} className="text-lg font-medium text-cyan-200 mb-2 mt-4">{line.slice(4)}</h3>;
+                      return <h3 key={index} className="text-lg font-medium text-primary mb-2 mt-4">{line.slice(4)}</h3>;
                     } else if (line.trim() === '') {
                       return <div key={index} className="h-4" />;
                     } else if (line.startsWith('**') && line.endsWith('**')) {
-                      return <p key={index} className="font-semibold text-gray-200 mb-2">{line.slice(2, -2)}</p>;
+                      return <p key={index} className="font-semibold text-foreground mb-2">{line.slice(2, -2)}</p>;
                     } else if (line.startsWith('- ')) {
-                      return <p key={index} className="ml-4 mb-1 text-gray-300">• {line.slice(2)}</p>;
+                      return <p key={index} className="ml-4 mb-1 text-foreground">• {line.slice(2)}</p>;
                     } else {
-                      return <p key={index} className="mb-3 text-gray-300 leading-relaxed">{line}</p>;
+                      return <p key={index} className="mb-3 text-foreground leading-relaxed">{line}</p>;
                     }
                   })}
                 </div>
               </div>
             ) : (
-              <p className="text-gray-300 leading-relaxed whitespace-pre-wrap">
+              <p className="text-foreground leading-relaxed whitespace-pre-wrap">
                 {project.transcript || project.description}
               </p>
             )}
@@ -225,20 +225,20 @@ export default function ProjectDetail() {
             transition={{ delay: 0.6 }}
           >
             {project.tools && (
-              <div className="p-4 bg-gray-900 rounded-lg edgy-border border-gray-700">
-                <h3 className="text-lg font-semibold mb-3 text-cyan-400">Tools & Technologies</h3>
-                <p className="text-gray-300">{project.tools}</p>
+              <div className="p-4 bg-card rounded-lg edgy-border border-border">
+                <h3 className="text-lg font-semibold mb-3 text-primary">Tools & Technologies</h3>
+                <p className="text-foreground">{project.tools}</p>
               </div>
             )}
             
             {project.stats && Object.keys(project.stats).length > 0 && (
-              <div className="p-4 bg-gray-900 rounded-lg edgy-border border-gray-700">
-                <h3 className="text-lg font-semibold mb-3 text-cyan-400">Project Stats</h3>
+              <div className="p-4 bg-card rounded-lg edgy-border border-border">
+                <h3 className="text-lg font-semibold mb-3 text-primary">Project Stats</h3>
                 <div className="space-y-2">
                   {Object.entries(project.stats).map(([key, value]) => (
                     <div key={key} className="flex justify-between">
-                      <span className="text-gray-400 capitalize">{key}:</span>
-                      <span className="text-gray-300">{String(value)}</span>
+                      <span className="text-muted-foreground capitalize">{key}:</span>
+                      <span className="text-foreground">{String(value)}</span>
                     </div>
                   ))}
                 </div>
