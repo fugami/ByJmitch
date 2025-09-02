@@ -20,16 +20,20 @@ export function Heatmap() {
       shipCountByDate.set(dateStr, (shipCountByDate.get(dateStr) || 0) + 1);
     });
 
-    // Generate 4 weeks of data (28 days)
+    // Generate 4 weeks of data (28 days) with most recent day in bottom right
     const weeks = [];
     const today = new Date();
     let maxShipsInPeriod = 0;
     
-    for (let week = 3; week >= 0; week--) {
+    // Calculate the start date (27 days ago) to end on today
+    const startDate = new Date(today);
+    startDate.setDate(today.getDate() - 27);
+    
+    for (let week = 0; week < 4; week++) {
       const weekData = [];
       for (let day = 0; day < 7; day++) {
-        const date = new Date(today);
-        date.setDate(date.getDate() - (week * 7 + day));
+        const date = new Date(startDate);
+        date.setDate(startDate.getDate() + (week * 7 + day));
         const dateStr = date.toISOString().split('T')[0];
         const shipCount = shipCountByDate.get(dateStr) || 0;
         
