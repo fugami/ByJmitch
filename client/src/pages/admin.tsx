@@ -6,11 +6,34 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
+import { MultiSelect } from "@/components/ui/multi-select";
 import { useState } from "react";
 import { Trash2, Edit3, Save, X, ArrowLeft } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "wouter";
+
+// Category options for editing
+const SHIP_CATEGORY_OPTIONS = [
+  { value: "video", label: "Video" },
+  { value: "photography", label: "Photography" },
+  { value: "design", label: "Design" },
+  { value: "writing", label: "Writing" },
+  { value: "web-dev", label: "Web Dev" },
+  { value: "morning-pages", label: "Morning Pages" },
+];
+
+const SHOWCASE_CATEGORY_OPTIONS = [
+  { value: "UI/UX Design", label: "UI/UX Design" },
+  { value: "Mobile App", label: "Mobile App" },
+  { value: "Web Platform", label: "Web Platform" },
+  { value: "Data Viz", label: "Data Visualization" },
+  { value: "Design System", label: "Design System" },
+  { value: "EdTech", label: "Education Technology" },
+  { value: "E-commerce", label: "E-commerce" },
+  { value: "Marketing", label: "Marketing" },
+  { value: "Analytics", label: "Analytics" },
+];
 
 export function AdminPage() {
   const [editingFeedItem, setEditingFeedItem] = useState<string | null>(null);
@@ -190,11 +213,12 @@ export function AdminPage() {
                     <Label>Category</Label>
                     {editingFeedItem === item.id ? (
                       <div className="space-y-2">
-                        <label className="text-sm font-medium">Categories (comma-separated):</label>
-                        <Input
-                          value={Array.isArray(editData.categories) ? editData.categories.join(', ') : ''}
-                          onChange={(e) => setEditData({...editData, categories: e.target.value.split(', ').filter(c => c.trim())})}
-                          data-testid={`input-category-${item.id}`}
+                        <label className="text-sm font-medium">Categories:</label>
+                        <MultiSelect
+                          options={SHIP_CATEGORY_OPTIONS}
+                          selectedValues={Array.isArray(editData.categories) ? editData.categories : []}
+                          onSelectionChange={(values) => setEditData({...editData, categories: values})}
+                          placeholder="Select categories..."
                         />
                       </div>
                     ) : (
@@ -293,11 +317,12 @@ export function AdminPage() {
                     <Label>Project Type</Label>
                     {editingShowcase === project.id ? (
                       <div className="space-y-2">
-                        <label className="text-sm font-medium">Categories (comma-separated):</label>
-                        <Input
-                          value={Array.isArray(editData.categories) ? editData.categories.join(', ') : ''}
-                          onChange={(e) => setEditData({...editData, categories: e.target.value.split(', ').filter(c => c.trim())})}
-                          data-testid={`input-type-${project.id}`}
+                        <label className="text-sm font-medium">Categories:</label>
+                        <MultiSelect
+                          options={SHOWCASE_CATEGORY_OPTIONS}
+                          selectedValues={Array.isArray(editData.categories) ? editData.categories : []}
+                          onSelectionChange={(values) => setEditData({...editData, categories: values})}
+                          placeholder="Select categories..."
                         />
                       </div>
                     ) : (
