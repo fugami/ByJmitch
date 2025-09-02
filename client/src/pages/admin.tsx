@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import { MultiSelect } from "@/components/ui/multi-select";
+import { PasswordProtection } from "@/components/password-protection";
 import { useState } from "react";
 import { Trash2, Edit3, Save, X, ArrowLeft } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
@@ -126,8 +127,9 @@ export function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background p-8">
-      <div className="max-w-6xl mx-auto">
+    <PasswordProtection pageName="ADMIN">
+      <div className="min-h-screen bg-background p-8">
+        <div className="max-w-6xl mx-auto">
         <div className="flex items-center mb-8">
           <Link href="/">
             <Button
@@ -365,7 +367,8 @@ export function AdminPage() {
             ))}
           </TabsContent>
         </Tabs>
+        </div>
       </div>
-    </div>
+    </PasswordProtection>
   );
 }

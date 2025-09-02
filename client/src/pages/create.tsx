@@ -12,6 +12,7 @@ import { ArrowLeft, Loader2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { apiRequest } from "@/lib/queryClient";
 import { VoiceRecorder } from "@/components/ui/voice-recorder";
+import { PasswordProtection } from "@/components/password-protection";
 
 // Category options for both ship and showcase
 const SHIP_CATEGORY_OPTIONS = [
@@ -345,8 +346,9 @@ export default function CreatePage() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50">
+    <PasswordProtection pageName="CREATE">
+      <div className="min-h-screen bg-background">
+        <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="h-16 flex items-center justify-between">
             <div className="flex items-center space-x-4">
@@ -771,7 +773,8 @@ export default function CreatePage() {
             </Button>
           </form>
         )}
+        </div>
       </div>
-    </div>
+    </PasswordProtection>
   );
 }
