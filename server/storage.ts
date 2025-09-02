@@ -1,6 +1,6 @@
 import { type FeedItem, type InsertFeedItem, type ShowcaseProject, type InsertShowcaseProject, type ActivityData, type InsertActivityData, feedItems, showcaseProjects, activityData } from "@shared/schema";
 import { db } from "./db";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -21,7 +21,7 @@ export interface IStorage {
 
 export class DatabaseStorage implements IStorage {
   async getFeedItems(): Promise<FeedItem[]> {
-    return await db.select().from(feedItems).orderBy(feedItems.timestamp);
+    return await db.select().from(feedItems).orderBy(desc(feedItems.timestamp));
   }
 
   async createFeedItem(insertItem: InsertFeedItem): Promise<FeedItem> {
@@ -53,7 +53,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getShowcaseProjects(): Promise<ShowcaseProject[]> {
-    return await db.select().from(showcaseProjects);
+    return await db.select().from(showcaseProjects).orderBy(desc(showcaseProjects.date));
   }
 
   async getShowcaseProjectById(id: string): Promise<ShowcaseProject | null> {
