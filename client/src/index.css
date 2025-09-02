@@ -3,39 +3,39 @@
 @tailwind utilities;
 
 :root {
-  /* Vibrant Gradient Color Scheme - Gold to Deep Red */
-  --background: radial-gradient(ellipse at center bottom, #ffd700, #ff8c00, #ff4500, #d2001c);
-  --foreground: hsl(0 0% 95%); /* Near white text for contrast */
-  --card: hsla(0, 0%, 10%, 0.8); /* Semi-transparent dark cards */
-  --card-foreground: hsl(0 0% 95%);
-  --popover: hsla(0, 0%, 5%, 0.9); /* Very dark semi-transparent popovers */
-  --popover-foreground: hsl(0 0% 95%);
-  --primary: hsl(51 100% 50%); /* Gold primary color */
-  --primary-foreground: hsl(0 0% 10%); /* Dark text on gold */
-  --secondary: hsl(16 100% 50%); /* Orange secondary */
-  --secondary-foreground: hsl(0 0% 95%);
-  --muted: hsla(0, 0%, 15%, 0.7); /* Muted dark with transparency */
-  --muted-foreground: hsl(0 0% 85%); /* Lighter for better readability on gradient */
-  --accent: hsl(9 100% 64%); /* Coral accent color */
-  --accent-foreground: hsl(0 0% 95%);
-  --destructive: hsl(348 100% 60%); /* Bright red for destructive actions */
-  --destructive-foreground: hsl(0 0% 95%);
-  --border: hsla(0, 0%, 20%, 0.6); /* Semi-transparent borders */
-  --input: hsla(0, 0%, 10%, 0.8); /* Dark semi-transparent inputs */
-  --ring: hsl(51 100% 50%); /* Gold focus rings */
-  --chart-1: hsl(51 100% 50%); /* Gold */
-  --chart-2: hsl(39 100% 50%); /* Orange */
-  --chart-3: hsl(16 100% 50%); /* Red-orange */
-  --chart-4: hsl(348 100% 60%); /* Red */
-  --chart-5: hsl(9 100% 64%); /* Coral */
-  --sidebar: hsla(0, 0%, 8%, 0.9); /* Very dark sidebar */
-  --sidebar-foreground: hsl(0 0% 95%);
-  --sidebar-primary: hsl(51 100% 50%);
-  --sidebar-primary-foreground: hsl(0 0% 10%);
-  --sidebar-accent: hsl(16 100% 50%);
-  --sidebar-accent-foreground: hsl(0 0% 95%);
-  --sidebar-border: hsla(0, 0%, 25%, 0.5);
-  --sidebar-ring: hsl(51 100% 50%);
+  /* Edgy Creative Color Scheme - #282323, #e6e1b8, #b7ac92 */
+  --background: hsl(30 5% 15%); /* #282323 - dark brown background */
+  --foreground: hsl(53 35% 80%); /* #e6e1b8 - warm cream text */
+  --card: hsl(30 5% 18%);
+  --card-foreground: hsl(53 35% 80%);
+  --popover: hsl(30 5% 12%);
+  --popover-foreground: hsl(53 35% 80%);
+  --primary: hsl(53 35% 80%); /* #e6e1b8 - cream */
+  --primary-foreground: hsl(30 5% 15%);
+  --secondary: hsl(38 15% 65%); /* #b7ac92 - accent brown */
+  --secondary-foreground: hsl(30 5% 15%);
+  --muted: hsl(30 8% 25%);
+  --muted-foreground: hsl(38 15% 65%); /* #b7ac92 - accent for muted text */
+  --accent: hsl(38 15% 65%); /* #b7ac92 - warm brown accent */
+  --accent-foreground: hsl(30 5% 15%);
+  --destructive: hsl(0 75% 55%);
+  --destructive-foreground: hsl(53 35% 80%);
+  --border: hsl(30 8% 30%);
+  --input: hsl(30 8% 25%);
+  --ring: hsl(53 35% 80%);
+  --chart-1: hsl(53 35% 80%);
+  --chart-2: hsl(38 15% 65%);
+  --chart-3: hsl(30 5% 40%);
+  --chart-4: hsl(20 25% 50%);
+  --chart-5: hsl(45 40% 60%);
+  --sidebar: hsl(30 5% 15%);
+  --sidebar-foreground: hsl(53 35% 80%);
+  --sidebar-primary: hsl(53 35% 80%);
+  --sidebar-primary-foreground: hsl(30 5% 15%);
+  --sidebar-accent: hsl(38 15% 65%);
+  --sidebar-accent-foreground: hsl(30 5% 15%);
+  --sidebar-border: hsl(30 8% 30%);
+  --sidebar-ring: hsl(53 35% 80%);
   --font-sans: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
   --font-serif: 'Inter', Georgia, serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
@@ -43,39 +43,39 @@
 }
 
 .dark {
-  /* Dark theme maintains the same vibrant gradient background */
-  --background: radial-gradient(ellipse at center bottom, #ffd700, #ff8c00, #ff4500, #d2001c);
-  --foreground: hsl(0 0% 95%);
-  --card: hsla(0, 0%, 8%, 0.85); /* Slightly darker cards in dark mode */
-  --card-foreground: hsl(0 0% 95%);
-  --popover: hsla(0, 0%, 3%, 0.95); /* Very dark popovers */
-  --popover-foreground: hsl(0 0% 95%);
-  --primary: hsl(51 100% 50%);
-  --primary-foreground: hsl(0 0% 10%);
-  --secondary: hsl(16 100% 50%);
-  --secondary-foreground: hsl(0 0% 95%);
-  --muted: hsla(0, 0%, 12%, 0.8);
-  --muted-foreground: hsl(0 0% 65%);
-  --accent: hsl(9 100% 64%);
-  --accent-foreground: hsl(0 0% 95%);
-  --destructive: hsl(348 100% 60%);
-  --destructive-foreground: hsl(0 0% 95%);
-  --border: hsla(0, 0%, 25%, 0.6);
-  --input: hsla(0, 0%, 8%, 0.9);
-  --ring: hsl(51 100% 50%);
-  --chart-1: hsl(51 100% 50%);
-  --chart-2: hsl(39 100% 50%);
-  --chart-3: hsl(16 100% 50%);
-  --chart-4: hsl(348 100% 60%);
-  --chart-5: hsl(9 100% 64%);
-  --sidebar: hsla(0, 0%, 5%, 0.95);
-  --sidebar-foreground: hsl(0 0% 95%);
-  --sidebar-primary: hsl(51 100% 50%);
-  --sidebar-primary-foreground: hsl(0 0% 10%);
-  --sidebar-accent: hsl(16 100% 50%);
-  --sidebar-accent-foreground: hsl(0 0% 95%);
-  --sidebar-border: hsla(0, 0%, 30%, 0.5);
-  --sidebar-ring: hsl(51 100% 50%);
+  /* Same colors - we're going full dark edgy mode */
+  --background: hsl(30 5% 15%); /* #282323 */
+  --foreground: hsl(53 35% 80%); /* #e6e1b8 */
+  --card: hsl(30 5% 18%);
+  --card-foreground: hsl(53 35% 80%);
+  --popover: hsl(30 5% 12%);
+  --popover-foreground: hsl(53 35% 80%);
+  --primary: hsl(53 35% 80%); /* #e6e1b8 */
+  --primary-foreground: hsl(30 5% 15%);
+  --secondary: hsl(38 15% 65%); /* #b7ac92 */
+  --secondary-foreground: hsl(30 5% 15%);
+  --muted: hsl(30 8% 25%);
+  --muted-foreground: hsl(38 15% 65%); /* #b7ac92 */
+  --accent: hsl(38 15% 65%); /* #b7ac92 */
+  --accent-foreground: hsl(30 5% 15%);
+  --destructive: hsl(0 75% 55%);
+  --destructive-foreground: hsl(53 35% 80%);
+  --border: hsl(30 8% 30%);
+  --input: hsl(30 8% 25%);
+  --ring: hsl(53 35% 80%);
+  --chart-1: hsl(53 35% 80%);
+  --chart-2: hsl(38 15% 65%);
+  --chart-3: hsl(30 5% 40%);
+  --chart-4: hsl(20 25% 50%);
+  --chart-5: hsl(45 40% 60%);
+  --sidebar: hsl(30 5% 15%);
+  --sidebar-foreground: hsl(53 35% 80%);
+  --sidebar-primary: hsl(53 35% 80%);
+  --sidebar-primary-foreground: hsl(30 5% 15%);
+  --sidebar-accent: hsl(38 15% 65%);
+  --sidebar-accent-foreground: hsl(30 5% 15%);
+  --sidebar-border: hsl(30 8% 30%);
+  --sidebar-ring: hsl(53 35% 80%);
 }
 
 @layer base {
@@ -84,10 +84,8 @@
   }
 
   body {
-    @apply font-sans antialiased text-foreground;
-    background: var(--background);
+    @apply font-sans antialiased bg-background text-foreground;
     font-family: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
-    min-height: 100vh;
   }
   
   /* Typography Hierarchy - Edgy & Creative */
@@ -120,14 +118,7 @@
   }
   
   .creative-gradient {
-    background: linear-gradient(135deg, hsla(51, 100%, 50%, 0.2), hsla(16, 100%, 50%, 0.2));
-  }
-  
-  .gradient-text {
-    background: linear-gradient(135deg, #ffd700, #ff4500);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    background: linear-gradient(135deg, hsl(var(--background)), hsl(var(--muted)));
   }
 }
 

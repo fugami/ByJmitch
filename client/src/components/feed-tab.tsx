@@ -92,12 +92,16 @@ export function FeedTab() {
                   {item.type === 'showcase' && (
                     <Star className="w-4 h-4 text-amber-500 flex-shrink-0" />
                   )}
-                  <span className="font-light leading-relaxed text-[#000000]">
+                  <span className={`font-light leading-relaxed ${
+                    item.isPrivate || !hasExpandableContent(item) ? 'text-muted-foreground' : 'text-foreground'
+                  }`}>
                     {item.type === 'showcase' ? `Jordan shipped ${item.title}` : item.title}
                   </span>
                 </div>
-                <div className="flex items-center space-x-3 flex-shrink-0 text-[#000000]">
-                  <span className="text-xs font-mono w-10 text-right text-[#000000]">
+                <div className="flex items-center space-x-3 flex-shrink-0">
+                  <span className={`text-xs text-muted-foreground font-mono w-10 text-right ${
+                    !item.isPrivate && hasExpandableContent(item) ? '' : 'mr-7'
+                  }`}>
                     {formatTimestamp(item.timestamp)}
                   </span>
                   {!item.isPrivate && hasExpandableContent(item) && (
@@ -124,7 +128,7 @@ export function FeedTab() {
                     <div className="pl-7 pb-4 pt-2" data-testid={`feed-item-content-${item.id}`}>
                       {item.type === 'showcase' ? (
                         // Showcase projects: only show images and view more button
-                        (<div>
+                        <div>
                           {/* Display multiple images if available */}
                           {(item.imageUrls && item.imageUrls.length > 0) ? (
                             <div className={`mb-3 ${item.imageUrls.length === 1 ? 'max-w-md' : 'grid grid-cols-2 gap-2 max-w-2xl'}`}>
@@ -152,10 +156,10 @@ export function FeedTab() {
                           >
                             View More
                           </Button>
-                        </div>)
+                        </div>
                       ) : (
                         // Ship posts: show all content
-                        (<div>
+                        <div>
                           {/* Display multiple images if available */}
                           {(item.imageUrls && item.imageUrls.length > 0) ? (
                             <div className={`mb-3 ${item.imageUrls.length === 1 ? 'max-w-md' : 'grid grid-cols-2 gap-2 max-w-2xl'}`}>
@@ -175,16 +179,19 @@ export function FeedTab() {
                               className="w-full max-w-md h-48 object-cover rounded-lg mb-3"
                             />
                           )}
+                          
                           {item.voiceRecordingUrl && (
                             <div className="mb-3">
                               <AudioPlayer audioUrl={item.voiceRecordingUrl} />
                             </div>
                           )}
+                          
                           {item.description && (
                             <p className="text-muted-foreground font-light leading-relaxed mb-3 max-w-lg">
                               {item.description}
                             </p>
                           )}
+
                           {item.details && (
                             <div className="space-y-1 text-sm">
                               {typeof item.details === 'object' && Object.entries(item.details).map(([key, value]) => (
@@ -197,7 +204,7 @@ export function FeedTab() {
                               ))}
                             </div>
                           )}
-                        </div>)
+                        </div>
                       )}
                     </div>
                   </motion.div>
@@ -207,6 +214,7 @@ export function FeedTab() {
           ))}
         </div>
       </div>
+
       {/* Sidebar with Analytics */}
       <div className="lg:col-span-1">
         <div className="sticky top-24 space-y-6">
@@ -253,7 +261,7 @@ export function FeedTab() {
                   size="sm"
                   variant={analyticsView === 'ships' ? 'default' : 'ghost'}
                   onClick={() => setAnalyticsView('ships')}
-                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 text-primary-foreground hover:bg-primary/90 rounded-md h-6 px-2 text-xs bg-[#ff6348]"
+                  className="h-6 px-2 text-xs"
                 >
                   PRACTICES
                 </Button>
