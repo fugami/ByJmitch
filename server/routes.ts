@@ -16,10 +16,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/feed-items", async (req, res) => {
     try {
+      console.log("Received feed item data:", JSON.stringify(req.body, null, 2));
       const validatedData = insertFeedItemSchema.parse(req.body);
+      console.log("Validated data:", JSON.stringify(validatedData, null, 2));
       const feedItem = await storage.createFeedItem(validatedData);
+      console.log("Created feed item:", JSON.stringify(feedItem, null, 2));
       res.status(201).json(feedItem);
     } catch (error) {
+      console.error("Error creating feed item:", error);
       res.status(400).json({ message: "Invalid feed item data" });
     }
   });
