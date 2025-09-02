@@ -243,6 +243,14 @@ export function FeedTab() {
                   }).length || 0}
                 </span>
               </div>
+              <div className="flex justify-between">
+                <span className="text-xs text-muted-foreground font-mono">CURRENT STREAK:</span>
+                <span className="text-xs font-mono">1 DAYS</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-xs text-muted-foreground font-mono">BEST STREAK:</span>
+                <span className="text-xs font-mono">1 DAYS</span>
+              </div>
               
             </div>
           </div>
