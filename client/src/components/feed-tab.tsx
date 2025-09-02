@@ -80,8 +80,8 @@ export function FeedTab() {
                     {item.title}
                   </span>
                 </div>
-                <div className="flex items-center space-x-3">
-                  <span className="text-xs text-muted-foreground font-mono">
+                <div className="flex items-center space-x-3 flex-shrink-0">
+                  <span className="text-xs text-muted-foreground font-mono w-8 text-right">
                     {formatTimestamp(item.timestamp)}
                   </span>
                   {!item.isPrivate && (

@@ -77,8 +77,7 @@ export default function CreatePage() {
       design: "designed"
     };
 
-    const verb = practiceTypeMessages[data.practiceType] || "worked on";
-    const title = `Jordan ${verb} ${data.title}`;
+    const title = `Jordan practiced ${data.title}`;
 
     const cleanData = {
       title: title,
@@ -240,16 +239,34 @@ export default function CreatePage() {
                 <Label htmlFor="ship-image" className="text-sm font-bold text-primary uppercase tracking-wide">
                   IMAGE (OPTIONAL)
                 </Label>
-                <Input
-                  id="ship-image"
-                  type="file"
-                  accept="image/*"
-                  className="mt-1 edgy-border"
-                  data-testid="input-ship-image"
-                />
-                <p className="text-xs text-muted-foreground mt-1 font-mono">
-                  Upload an image to showcase your work
-                </p>
+                <div className="mt-1 border-2 border-dashed border-border rounded-lg p-4 text-center hover:border-accent transition-colors edgy-border">
+                  <Input
+                    id="ship-image"
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    data-testid="input-ship-image"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        console.log('Ship image selected:', file.name);
+                      }
+                    }}
+                  />
+                  <label htmlFor="ship-image" className="cursor-pointer">
+                    <div className="space-y-2">
+                      <div className="text-muted-foreground">
+                        <svg className="mx-auto h-8 w-8" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                          <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </div>
+                      <div className="text-sm">
+                        <span className="font-semibold text-primary">Click to upload</span> or drag image
+                      </div>
+                      <p className="text-xs text-muted-foreground font-mono">PNG, JPG, GIF up to 10MB</p>
+                    </div>
+                  </label>
+                </div>
               </div>
 
               <div className="flex items-center space-x-4">
@@ -372,6 +389,12 @@ export default function CreatePage() {
                     accept="image/*"
                     className="hidden"
                     data-testid="input-showcase-image"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        console.log('Showcase image selected:', file.name);
+                      }
+                    }}
                   />
                   <label htmlFor="showcase-image" className="cursor-pointer">
                     <div className="space-y-2">
