@@ -7,9 +7,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import { useState } from "react";
-import { Trash2, Edit3, Save, X } from "lucide-react";
+import { Trash2, Edit3, Save, X, ArrowLeft } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { Link } from "wouter";
 
 export function AdminPage() {
   const [editingFeedItem, setEditingFeedItem] = useState<string | null>(null);
@@ -104,7 +105,19 @@ export function AdminPage() {
   return (
     <div className="min-h-screen bg-background p-8">
       <div className="max-w-6xl mx-auto">
-        <h1 className="text-3xl font-bold mb-8" data-testid="admin-title">Admin Panel</h1>
+        <div className="flex items-center mb-8">
+          <Link href="/">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="mr-4 p-2"
+              data-testid="button-back"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </Button>
+          </Link>
+          <h1 className="text-3xl font-bold" data-testid="admin-title">Admin Panel</h1>
+        </div>
         
         <Tabs defaultValue="feed" className="w-full">
           <TabsList className="grid w-full grid-cols-2">
