@@ -1,4 +1,6 @@
-import { type FeedItem, type InsertFeedItem, type ShowcaseProject, type InsertShowcaseProject, type ActivityData, type InsertActivityData } from "@shared/schema";
+import { type FeedItem, type InsertFeedItem, type ShowcaseProject, type InsertShowcaseProject, type ActivityData, type InsertActivityData, feedItems, showcaseProjects, activityData } from "@shared/schema";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -15,6 +17,88 @@ export interface IStorage {
   getActivityData(): Promise<ActivityData[]>;
   createActivityData(data: InsertActivityData): Promise<ActivityData>;
   updateActivityData(date: string, shipCount: number): Promise<ActivityData>;
+}
+
+export class DatabaseStorage implements IStorage {
+  async getFeedItems(): Promise<FeedItem[]> {
+    return await db.select().from(feedItems).orderBy(feedItems.timestamp);
+  }
+
+  async createFeedItem(insertItem: InsertFeedItem): Promise<FeedItem> {
+    const insertData = {
+      ...insertItem,
+      imageUrls: insertItem.imageUrls as string[] | null
+    };
+    const [feedItem] = await db
+      .insert(feedItems)
+      .values([insertData])
+      .returning();
+    
+    // Update activity data when creating a ship
+    const today = new Date().toISOString().split('T')[0];
+    const existing = await db.select().from(activityData).where(eq(activityData.date, today));
+    
+    if (existing.length > 0) {
+      await db
+        .update(activityData)
+        .set({ shipCount: existing[0].shipCount + 1 })
+        .where(eq(activityData.date, today));
+    } else {
+      await db
+        .insert(activityData)
+        .values([{ date: today, shipCount: 1 }]);
+    }
+    
+    return feedItem;
+  }
+
+  async getShowcaseProjects(): Promise<ShowcaseProject[]> {
+    return await db.select().from(showcaseProjects);
+  }
+
+  async getShowcaseProjectById(id: string): Promise<ShowcaseProject | null> {
+    const [project] = await db.select().from(showcaseProjects).where(eq(showcaseProjects.id, id));
+    return project || null;
+  }
+
+  async createShowcaseProject(insertProject: InsertShowcaseProject): Promise<ShowcaseProject> {
+    const insertData = {
+      ...insertProject,
+      imageUrls: insertProject.imageUrls as string[] | null
+    };
+    const [showcaseProject] = await db
+      .insert(showcaseProjects)
+      .values([insertData])
+      .returning();
+    return showcaseProject;
+  }
+
+  async getActivityData(): Promise<ActivityData[]> {
+    return await db.select().from(activityData);
+  }
+
+  async createActivityData(insertData: InsertActivityData): Promise<ActivityData> {
+    const [activityItem] = await db
+      .insert(activityData)
+      .values([insertData])
+      .returning();
+    return activityItem;
+  }
+
+  async updateActivityData(date: string, shipCount: number): Promise<ActivityData> {
+    const existing = await db.select().from(activityData).where(eq(activityData.date, date));
+    
+    if (existing.length > 0) {
+      const [updated] = await db
+        .update(activityData)
+        .set({ shipCount })
+        .where(eq(activityData.date, date))
+        .returning();
+      return updated;
+    } else {
+      return this.createActivityData({ date, shipCount });
+    }
+  }
 }
 
 export class MemStorage implements IStorage {
@@ -331,4 +415,4 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
