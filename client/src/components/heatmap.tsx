@@ -7,8 +7,8 @@ export function Heatmap() {
     queryKey: ['/api/posts'],
   });
 
-  const { heatmapData, stats } = useMemo(() => {
-    if (!posts) return { heatmapData: [], stats: { total: 0, thisWeek: 0, currentStreak: 0, bestStreak: 0 } };
+  const { heatmapData, stats, maxShips } = useMemo(() => {
+    if (!posts) return { heatmapData: [], stats: { total: 0, thisWeek: 0, currentStreak: 0, bestStreak: 0 }, maxShips: 0 };
 
     // Count all posts (both ships and showcases) by date
     const allPosts = posts; // Count both 'ship' and 'showcase' types
@@ -23,6 +23,7 @@ export function Heatmap() {
     // Generate 4 weeks of data (28 days)
     const weeks = [];
     const today = new Date();
+    let maxShipsInPeriod = 0;
     
     for (let week = 3; week >= 0; week--) {
       const weekData = [];
@@ -32,10 +33,12 @@ export function Heatmap() {
         const dateStr = date.toISOString().split('T')[0];
         const shipCount = shipCountByDate.get(dateStr) || 0;
         
+        // Track maximum ships in any single day
+        maxShipsInPeriod = Math.max(maxShipsInPeriod, shipCount);
+        
         weekData.push({
           date: dateStr,
-          shipCount,
-          level: Math.min(shipCount, 4) // Cap at level 4 for colors
+          shipCount
         });
       }
       weeks.push(weekData);
@@ -89,19 +92,24 @@ export function Heatmap() {
         thisWeek: thisWeekShips,
         currentStreak,
         bestStreak
-      }
+      },
+      maxShips: maxShipsInPeriod
     };
   }, [posts]);
 
-  const getColorClass = (level: number) => {
-    const colors = [
-      'bg-muted',
-      'bg-accent/30',
-      'bg-accent/60',
-      'bg-accent/80',
-      'bg-accent'
-    ];
-    return colors[level] || colors[0];
+  const getOpacityStyle = (shipCount: number) => {
+    if (maxShips === 0) {
+      // If no ships at all, show minimum opacity
+      return { opacity: 0.2 };
+    }
+    
+    if (shipCount === 0) {
+      return { opacity: 0.2 };
+    }
+    
+    // Calculate proportional opacity: ((100-20) * (ships/max)) + 20
+    const opacityPercentage = ((100 - 20) * (shipCount / maxShips)) + 20;
+    return { opacity: opacityPercentage / 100 };
   };
 
   if (postsLoading) {
@@ -136,7 +144,8 @@ export function Heatmap() {
               week.map((day, dayIndex) => (
                 <div
                   key={`${weekIndex}-${dayIndex}`}
-                  className={`w-3 h-3 rounded-sm transition-all duration-200 hover:scale-110 hover:ring-2 hover:ring-primary cursor-pointer ${getColorClass(day.level)}`}
+                  className="w-3 h-3 rounded-sm transition-all duration-200 hover:scale-110 hover:ring-2 hover:ring-primary cursor-pointer bg-accent"
+                  style={getOpacityStyle(day.shipCount)}
                   title={`${day.shipCount} ships on ${new Date(day.date).toLocaleDateString()}`}
                   data-testid={`heatmap-cell-${day.date}`}
                 />
@@ -146,12 +155,17 @@ export function Heatmap() {
           <div className="flex items-center justify-between text-xs text-muted-foreground mt-3">
             <span>Less</span>
             <div className="flex space-x-1">
-              {[0, 1, 2, 3, 4].map(level => (
-                <div
-                  key={level}
-                  className={`w-3 h-3 rounded-sm ${getColorClass(level)}`}
-                />
-              ))}
+              {[0, 0.25, 0.5, 0.75, 1].map((ratio, index) => {
+                const exampleShips = Math.round(maxShips * ratio);
+                return (
+                  <div
+                    key={index}
+                    className="w-3 h-3 rounded-sm bg-accent"
+                    style={getOpacityStyle(exampleShips)}
+                    title={`${exampleShips} ships`}
+                  />
+                );
+              })}
             </div>
             <span>More</span>
           </div>
