@@ -1,29 +1,36 @@
 import { useQuery } from "@tanstack/react-query";
-import { ActivityData } from "@shared/schema";
+import { ActivityData, Post } from "@shared/schema";
 import { useMemo } from "react";
 
 export function Heatmap() {
-  const { data: activityData, isLoading } = useQuery<ActivityData[]>({
-    queryKey: ['/api/activity-data'],
+  const { data: posts, isLoading: postsLoading } = useQuery<Post[]>({
+    queryKey: ['/api/posts'],
   });
 
   const { heatmapData, stats } = useMemo(() => {
-    if (!activityData) return { heatmapData: [], stats: { total: 0, thisWeek: 0, currentStreak: 0, bestStreak: 0 } };
+    if (!posts) return { heatmapData: [], stats: { total: 0, thisWeek: 0, currentStreak: 0, bestStreak: 0 } };
 
-    // Create a map for quick lookup
-    const dataMap = new Map(activityData.map(item => [item.date, item.shipCount]));
+    // Filter ship posts and count by date
+    const shipPosts = posts.filter(post => post.type === 'ship');
+    const shipCountByDate = new Map<string, number>();
+    
+    // Count ships by date from actual posts
+    shipPosts.forEach(post => {
+      const dateStr = new Date(post.timestamp).toISOString().split('T')[0];
+      shipCountByDate.set(dateStr, (shipCountByDate.get(dateStr) || 0) + 1);
+    });
 
-    // Generate 53 weeks of data (365 days)
+    // Generate 4 weeks of data (28 days)
     const weeks = [];
     const today = new Date();
     
-    for (let week = 52; week >= 0; week--) {
+    for (let week = 3; week >= 0; week--) {
       const weekData = [];
       for (let day = 0; day < 7; day++) {
         const date = new Date(today);
         date.setDate(date.getDate() - (week * 7 + day));
         const dateStr = date.toISOString().split('T')[0];
-        const shipCount = dataMap.get(dateStr) || 0;
+        const shipCount = shipCountByDate.get(dateStr) || 0;
         
         weekData.push({
           date: dateStr,
@@ -34,25 +41,32 @@ export function Heatmap() {
       weeks.push(weekData);
     }
 
-    // Calculate stats
-    const totalShips = activityData.reduce((sum, item) => sum + item.shipCount, 0);
+    // Calculate stats from last 28 days of actual posts
+    const last28Days = new Date(today);
+    last28Days.setDate(today.getDate() - 28);
+    
+    const recentShips = shipPosts.filter(post => 
+      new Date(post.timestamp) >= last28Days
+    );
+    const totalShips = recentShips.length;
     
     // This week ships
     const thisWeekStart = new Date(today);
     thisWeekStart.setDate(today.getDate() - today.getDay());
-    const thisWeekShips = activityData
-      .filter(item => new Date(item.date) >= thisWeekStart)
-      .reduce((sum, item) => sum + item.shipCount, 0);
+    const thisWeekShips = shipPosts
+      .filter(post => new Date(post.timestamp) >= thisWeekStart)
+      .length;
 
-    // Calculate streaks
+    // Calculate streaks based on the actual daily data in the heatmap
     let currentStreak = 0;
     let bestStreak = 0;
     let tempStreak = 0;
     
-    const sortedData = activityData.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    // Flatten heatmap data and sort by date (most recent first)
+    const allDays = weeks.flat().sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
     
-    for (const item of sortedData) {
-      if (item.shipCount > 0) {
+    for (const day of allDays) {
+      if (day.shipCount > 0) {
         tempStreak++;
         if (tempStreak === 1 && currentStreak === 0) {
           currentStreak = tempStreak;
@@ -77,7 +91,7 @@ export function Heatmap() {
         bestStreak
       }
     };
-  }, [activityData]);
+  }, [posts]);
 
   const getColorClass = (level: number) => {
     const colors = [
@@ -90,7 +104,7 @@ export function Heatmap() {
     return colors[level] || colors[0];
   };
 
-  if (isLoading) {
+  if (postsLoading) {
     return (
       <div className="bg-card border border-border rounded-lg p-6 mb-6">
         <h3 className="text-lg font-semibold mb-4">Shipping Activity</h3>
@@ -104,15 +118,20 @@ export function Heatmap() {
       <div className="bg-card border border-border rounded-lg p-6 mb-6 edgy-border">
         <h3 className="text-lg font-bold mb-4 text-primary uppercase tracking-widest">SHIPPING ACTIVITY</h3>
         <p className="text-sm text-muted-foreground mb-4 font-mono">
-          <span className="font-bold text-accent">{stats.total} SHIPS</span> IN THE LAST YEAR
+          <span className="font-bold text-accent">{stats.total} SHIPS</span> IN THE LAST 28 DAYS
         </p>
         
         <div className="space-y-2">
           <div className="flex text-xs text-muted-foreground justify-between">
-            <span>Jan</span>
-            <span>Dec</span>
+            <span>Sun</span>
+            <span>Mon</span>
+            <span>Tue</span>
+            <span>Wed</span>
+            <span>Thu</span>
+            <span>Fri</span>
+            <span>Sat</span>
           </div>
-          <div className="grid grid-cols-53 gap-1">
+          <div className="grid grid-cols-7 gap-1">
             {heatmapData.map((week, weekIndex) =>
               week.map((day, dayIndex) => (
                 <div
