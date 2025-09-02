@@ -95,7 +95,7 @@ export function ShowcaseTab() {
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: index * 0.05 }}
           viewport={{ once: true }}
-          className="group flex items-center py-8 border-b border-border/20 hover:bg-muted/5 transition-colors duration-300"
+          className="group flex items-center py-8 border-b border-border/20 hover:bg-muted/5 transition-colors duration-300 pt-[0px] pb-[0px]"
           data-testid={`showcase-project-${project.id}`}
         >
           {/* Date */}
