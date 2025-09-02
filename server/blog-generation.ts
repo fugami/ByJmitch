@@ -8,7 +8,7 @@ const openai = new OpenAI({
 
 export async function organizeTranscript(transcript: string, projectData: ShowcaseProject): Promise<{ content: string }> {
   try {
-    const prompt = `Organize this voice transcript into a clear, readable structure while preserving Jordan's authentic voice and thoughts exactly as expressed.
+    const prompt = `Organize this voice transcript into a clean, structured format. Remove filler words and phrases while preserving the core ideas. Create clear headers and bullet points.
 
 PROJECT DETAILS:
 - Title: ${projectData.title}
@@ -22,24 +22,30 @@ ORIGINAL TRANSCRIPT:
 "${transcript}"
 
 INSTRUCTIONS:
-- Preserve Jordan's exact words, phrases, and authentic voice - do not rewrite or expand
-- Consolidate overlapping or repetitive ideas into cohesive sections
-- Create logical headers based on the natural flow of topics in the transcript
-- Group related thoughts together under appropriate headings
-- Maintain all the original enthusiasm, personality, and specific details
-- Keep Jordan's casual tone and speaking style intact
-- Only organize and structure - do not add new content or formal language
-- Use the transcript content as-is, just better organized
+- Remove filler words like "I guess", "you know", "um", "uh", "like", "so", "basically"
+- Remove transitional phrases like "I'll start off by", "let me talk about", "I think", "I mean"
+- Create logical section headers based on content themes (e.g., "Team", "Inspiration", "Process", "Challenges", "Results", "Tools", "Learnings")
+- Convert information into clean bullet points under each header
+- Preserve all important technical details, names, and insights
+- Remove redundant or unclear statements
+- Keep the essential meaning and enthusiasm while making it concise
 
-ORGANIZATION APPROACH:
-- Identify the main topics Jordan discusses
-- Create section headers that reflect these topics naturally
-- Group related statements under each header
-- Maintain chronological flow where it makes sense
-- Preserve all technical details and personal insights exactly as spoken
+EXAMPLES:
+Input: "I guess I'll start off by talking about the team. We had Chance as DP, Justin as AC, Avery as a second AC."
+Output: 
+## Team
+- Chance as DP
+- Justin as AC  
+- Avery as second AC
+
+Input: "This was inspired by South Park and Minted New York's content series"
+Output:
+## Inspiration
+- South Park
+- Minted New York's content series
 
 OUTPUT FORMAT:
-Return organized markdown with clear section headers and Jordan's original content grouped logically underneath each header. Be direct and provide the formatted content immediately.`;
+Return organized markdown with clear section headers (##) and bullet points (-). Be direct and concise.`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-5",
