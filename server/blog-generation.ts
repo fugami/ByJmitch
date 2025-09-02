@@ -39,21 +39,21 @@ ORGANIZATION APPROACH:
 - Preserve all technical details and personal insights exactly as spoken
 
 OUTPUT FORMAT:
-Return organized markdown with clear section headers and Jordan's original content grouped logically underneath each header.`;
+Return organized markdown with clear section headers and Jordan's original content grouped logically underneath each header. Be direct and provide the formatted content immediately.`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-5",
       messages: [
         {
           role: "system",
-          content: "You are a content organizer who specializes in restructuring voice transcripts into clear, readable formats while preserving the speaker's exact words, tone, and authentic voice."
+          content: "You are a content organizer. Restructure voice transcripts into clear, readable formats while preserving the speaker's exact words. Be direct and concise in your response."
         },
         {
           role: "user",
           content: prompt
         }
       ],
-      max_completion_tokens: 1500
+      max_completion_tokens: 3500
     });
 
     // Debug logging to see what OpenAI actually returns
