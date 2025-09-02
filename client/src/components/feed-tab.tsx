@@ -140,7 +140,7 @@ export function FeedTab() {
                           <Button 
                             variant="outline" 
                             size="sm" 
-                            onClick={() => navigate(`/project/${item.id}`)}
+                            onClick={() => navigate(`/showcase/${item.id}`)}
                             className="mt-2"
                           >
                             View More
