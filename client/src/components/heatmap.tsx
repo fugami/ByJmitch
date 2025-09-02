@@ -134,15 +134,6 @@ export function Heatmap() {
         </p>
         
         <div className="space-y-2">
-          <div className="flex text-xs text-muted-foreground justify-between">
-            <span>Sun</span>
-            <span>Mon</span>
-            <span>Tue</span>
-            <span>Wed</span>
-            <span>Thu</span>
-            <span>Fri</span>
-            <span>Sat</span>
-          </div>
           <div className="grid grid-cols-7 gap-2 w-full">
             {heatmapData.map((week, weekIndex) =>
               week.map((day, dayIndex) => (
