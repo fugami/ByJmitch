@@ -53,8 +53,7 @@ Return organized markdown with clear section headers and Jordan's original conte
           content: prompt
         }
       ],
-      max_completion_tokens: 1500,
-      temperature: 0.7
+      max_completion_tokens: 1500
     });
 
     const content = response.choices[0].message.content;
