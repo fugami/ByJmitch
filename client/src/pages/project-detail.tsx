@@ -11,8 +11,8 @@ export default function ProjectDetail() {
   const { id } = useParams<{ id: string }>();
   const [, navigate] = useLocation();
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
-  const [blogPost, setBlogPost] = useState<string | null>(null);
-  const [showBlogPost, setShowBlogPost] = useState(false);
+  const [organizedTranscript, setOrganizedTranscript] = useState<string | null>(null);
+  const [showOrganizedTranscript, setShowOrganizedTranscript] = useState(false);
   const [copySuccess, setCopySuccess] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
 
@@ -21,11 +21,11 @@ export default function ProjectDetail() {
     enabled: !!id,
   });
 
-  const blogPostMutation = useMutation({
+  const organizeTranscriptMutation = useMutation({
     mutationFn: async () => {
       if (!project?.transcript) throw new Error("No transcript available");
       
-      return apiRequest('/api/generate-blog-post', {
+      return apiRequest('/api/organize-transcript', {
         method: 'POST',
         body: {
           transcript: project.transcript,
@@ -34,8 +34,8 @@ export default function ProjectDetail() {
       });
     },
     onSuccess: (data) => {
-      setBlogPost(data.content);
-      setShowBlogPost(true);
+      setOrganizedTranscript(data.content);
+      setShowOrganizedTranscript(true);
     }
   });
 
@@ -58,21 +58,21 @@ export default function ProjectDetail() {
     setIsPlayingAudio(false);
   };
 
-  const handleGenerateBlogPost = () => {
-    blogPostMutation.mutate();
+  const handleOrganizeTranscript = () => {
+    organizeTranscriptMutation.mutate();
   };
 
-  const handleCopyBlogPost = async () => {
-    if (blogPost) {
-      await navigator.clipboard.writeText(blogPost);
+  const handleCopyOrganizedTranscript = async () => {
+    if (organizedTranscript) {
+      await navigator.clipboard.writeText(organizedTranscript);
       setCopySuccess(true);
       setTimeout(() => setCopySuccess(false), 2000);
     }
   };
 
-  const handleRegenerateBlogPost = () => {
-    setBlogPost(null);
-    blogPostMutation.mutate();
+  const handleReorganizeTranscript = () => {
+    setOrganizedTranscript(null);
+    organizeTranscriptMutation.mutate();
   };
 
   useEffect(() => {
@@ -288,63 +288,63 @@ export default function ProjectDetail() {
               {project.transcript || project.description}
             </p>
             
-            {/* Blog Post Generation */}
+            {/* Transcript Organization */}
             {project.transcript && (
               <div className="mt-6 pt-6 border-t border-gray-700">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-semibold text-cyan-400">AI Blog Post</h3>
+                  <h3 className="text-lg font-semibold text-cyan-400">Organized Transcript</h3>
                   <div className="flex gap-2">
-                    {!blogPost && !blogPostMutation.isPending && (
+                    {!organizedTranscript && !organizeTranscriptMutation.isPending && (
                       <Button
-                        onClick={handleGenerateBlogPost}
+                        onClick={handleOrganizeTranscript}
                         variant="outline"
                         size="sm"
                         className="flex items-center gap-2 bg-black text-cyan-400 border-cyan-500 hover:bg-cyan-500/10 edgy-border"
-                        data-testid="button-generate-blog-post"
+                        data-testid="button-organize-transcript"
                       >
                         <FileText className="w-4 h-4" />
-                        Generate Blog Post
+                        Organize Transcript
                       </Button>
                     )}
                     
-                    {blogPostMutation.isPending && (
+                    {organizeTranscriptMutation.isPending && (
                       <div className="flex items-center gap-2 text-cyan-400">
                         <Loader2 className="w-4 h-4 animate-spin" />
-                        <span className="text-sm">Generating blog post...</span>
+                        <span className="text-sm">Organizing transcript...</span>
                       </div>
                     )}
                     
-                    {blogPost && (
+                    {organizedTranscript && (
                       <>
                         <Button
-                          onClick={handleCopyBlogPost}
+                          onClick={handleCopyOrganizedTranscript}
                           variant="outline"
                           size="sm"
                           className="flex items-center gap-2 bg-black text-green-400 border-green-500 hover:bg-green-500/10 edgy-border"
-                          data-testid="button-copy-blog-post"
+                          data-testid="button-copy-organized-transcript"
                         >
                           <Copy className="w-4 h-4" />
                           {copySuccess ? 'Copied!' : 'Copy'}
                         </Button>
                         <Button
-                          onClick={handleRegenerateBlogPost}
+                          onClick={handleReorganizeTranscript}
                           variant="outline"
                           size="sm"
                           className="flex items-center gap-2 bg-black text-cyan-400 border-cyan-500 hover:bg-cyan-500/10 edgy-border"
-                          data-testid="button-regenerate-blog-post"
+                          data-testid="button-reorganize-transcript"
                         >
                           <FileText className="w-4 h-4" />
-                          Regenerate
+                          Reorganize
                         </Button>
                         <Button
-                          onClick={() => setShowBlogPost(!showBlogPost)}
+                          onClick={() => setShowOrganizedTranscript(!showOrganizedTranscript)}
                           variant="outline"
                           size="sm"
                           className="flex items-center gap-2 bg-black text-gray-400 border-gray-500 hover:bg-gray-500/10 edgy-border"
-                          data-testid="button-toggle-blog-post"
+                          data-testid="button-toggle-organized-transcript"
                         >
-                          {showBlogPost ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                          {showBlogPost ? 'Hide' : 'Show'}
+                          {showOrganizedTranscript ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                          {showOrganizedTranscript ? 'Hide' : 'Show'}
                         </Button>
                       </>
                     )}
@@ -352,17 +352,17 @@ export default function ProjectDetail() {
                 </div>
                 
                 {/* Error State */}
-                {blogPostMutation.error && (
+                {organizeTranscriptMutation.error && (
                   <div className="p-3 bg-red-950/50 border border-red-500/50 rounded-lg">
                     <p className="text-red-400 text-sm">
-                      Failed to generate blog post. Please try again.
+                      Failed to organize transcript. Please try again.
                     </p>
                   </div>
                 )}
                 
-                {/* Generated Blog Post */}
+                {/* Organized Transcript */}
                 <AnimatePresence>
-                  {blogPost && showBlogPost && (
+                  {organizedTranscript && showOrganizedTranscript && (
                     <motion.div
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: "auto" }}
@@ -372,7 +372,7 @@ export default function ProjectDetail() {
                     >
                       <div className="prose prose-invert prose-cyan max-w-none">
                         <div className="text-gray-300 whitespace-pre-wrap leading-relaxed">
-                          {blogPost.split('\n').map((line, index) => {
+                          {organizedTranscript.split('\n').map((line, index) => {
                             if (line.startsWith('# ')) {
                               return <h1 key={index} className="text-2xl font-bold text-cyan-400 mb-4 mt-6 first:mt-0">{line.slice(2)}</h1>;
                             } else if (line.startsWith('## ')) {

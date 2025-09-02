@@ -6,9 +6,9 @@ const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY 
 });
 
-export async function generateBlogPost(transcript: string, projectData: ShowcaseProject): Promise<{ content: string }> {
+export async function organizeTranscript(transcript: string, projectData: ShowcaseProject): Promise<{ content: string }> {
   try {
-    const prompt = `Transform this voice transcript into a polished blog post for Jordan Williams' creative portfolio. Preserve the authentic voice and personality while improving structure and readability.
+    const prompt = `Organize this voice transcript into a clear, readable structure while preserving Jordan's authentic voice and thoughts exactly as expressed.
 
 PROJECT DETAILS:
 - Title: ${projectData.title}
@@ -22,24 +22,31 @@ ORIGINAL TRANSCRIPT:
 "${transcript}"
 
 INSTRUCTIONS:
-- Preserve Jordan's authentic voice, personality, and creative energy from the transcript
-- Create an engaging 400-800 word blog post with proper structure
-- Use markdown formatting with clear headings and sections
-- Incorporate project metadata naturally into the narrative
-- Maintain a creative, edgy tone that matches Jordan's portfolio aesthetic
-- Structure: Engaging title, compelling intro, project journey/challenges, technical insights, visual elements mention, conclusion with reflection
-- Keep the original enthusiasm and personal insights from the voice recording
-- Make it feel like Jordan is telling the story, not a formal case study
+- Preserve Jordan's exact words, phrases, and authentic voice - do not rewrite or expand
+- Consolidate overlapping or repetitive ideas into cohesive sections
+- Create logical headers based on the natural flow of topics in the transcript
+- Group related thoughts together under appropriate headings
+- Maintain all the original enthusiasm, personality, and specific details
+- Keep Jordan's casual tone and speaking style intact
+- Only organize and structure - do not add new content or formal language
+- Use the transcript content as-is, just better organized
+
+ORGANIZATION APPROACH:
+- Identify the main topics Jordan discusses
+- Create section headers that reflect these topics naturally
+- Group related statements under each header
+- Maintain chronological flow where it makes sense
+- Preserve all technical details and personal insights exactly as spoken
 
 OUTPUT FORMAT:
-Return ONLY the markdown content, starting with # Title and including proper markdown formatting for headings, paragraphs, and emphasis.`;
+Return organized markdown with clear section headers and Jordan's original content grouped logically underneath each header.`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-5",
       messages: [
         {
           role: "system",
-          content: "You are a skilled content writer who specializes in transforming voice recordings into engaging blog posts while preserving the speaker's authentic voice and personality."
+          content: "You are a content organizer who specializes in restructuring voice transcripts into clear, readable formats while preserving the speaker's exact words, tone, and authentic voice."
         },
         {
           role: "user",
@@ -59,6 +66,6 @@ Return ONLY the markdown content, starting with # Title and including proper mar
     return { content };
   } catch (error) {
     console.error("Blog generation error:", error);
-    throw new Error("Failed to generate blog post: " + (error as Error).message);
+    throw new Error("Failed to organize transcript: " + (error as Error).message);
   }
 }

@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertFeedItemSchema, insertShowcaseProjectSchema, insertActivityDataSchema } from "@shared/schema";
 import { transcribeAudio } from "./transcription";
-import { generateBlogPost } from "./blog-generation";
+import { organizeTranscript } from "./blog-generation";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Feed Items
@@ -123,8 +123,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Blog post generation endpoint
-  app.post("/api/generate-blog-post", async (req, res) => {
+  // Transcript organization endpoint
+  app.post("/api/organize-transcript", async (req, res) => {
     try {
       const { transcript, projectData } = req.body;
       
@@ -136,13 +136,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "No project data provided" });
       }
 
-      const result = await generateBlogPost(transcript, projectData);
+      const result = await organizeTranscript(transcript, projectData);
       
       res.json(result);
     } catch (error) {
-      console.error("Blog generation endpoint error:", error);
+      console.error("Transcript organization endpoint error:", error);
       res.status(500).json({ 
-        message: "Failed to generate blog post",
+        message: "Failed to organize transcript",
         error: (error as Error).message 
       });
     }
