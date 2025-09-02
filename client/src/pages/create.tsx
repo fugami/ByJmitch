@@ -590,9 +590,9 @@ export default function CreatePage() {
 
                 {/* Raw Transcript Display */}
                 {showcaseTranscript && (
-                  <div className="mt-4 p-4 bg-gray-900 rounded-lg edgy-border border-gray-700">
-                    <h4 className="text-sm font-bold text-cyan-400 uppercase tracking-wide mb-2">Raw Transcript</h4>
-                    <p className="text-gray-300 text-sm leading-relaxed whitespace-pre-wrap">
+                  <div className="mt-4 p-4 bg-card rounded-lg edgy-border">
+                    <h4 className="text-sm font-bold text-accent uppercase tracking-wide mb-2">Raw Transcript</h4>
+                    <p className="text-foreground text-sm leading-relaxed whitespace-pre-wrap">
                       {showcaseTranscript}
                     </p>
                   </div>
@@ -600,12 +600,12 @@ export default function CreatePage() {
 
                 {/* Organization Process */}
                 {isOrganizingTranscript && (
-                  <div className="mt-4 p-4 bg-gray-900 rounded-lg edgy-border border-cyan-500/20">
+                  <div className="mt-4 p-4 bg-card rounded-lg edgy-border">
                     <div className="flex items-center gap-3">
-                      <div className="animate-spin w-4 h-4 border-2 border-cyan-400 border-t-transparent rounded-full"></div>
-                      <span className="text-cyan-400 text-sm font-medium">Organizing transcript...</span>
+                      <div className="animate-spin w-4 h-4 border-2 border-primary border-t-transparent rounded-full"></div>
+                      <span className="text-primary text-sm font-medium">Organizing transcript...</span>
                     </div>
-                    <p className="text-gray-400 text-xs mt-1">AI is consolidating ideas and adding structure</p>
+                    <p className="text-muted-foreground text-xs mt-1">AI is consolidating ideas and adding structure</p>
                   </div>
                 )}
 
@@ -622,7 +622,7 @@ export default function CreatePage() {
                 {showcaseOrganizedTranscript && (
                   <div className="mt-4 space-y-3">
                     <div className="flex items-center justify-between">
-                      <Label className="text-sm font-bold text-cyan-400 uppercase tracking-wide">
+                      <Label className="text-sm font-bold text-accent uppercase tracking-wide">
                         Organized Description (Editable)
                       </Label>
                       <Button
@@ -631,7 +631,7 @@ export default function CreatePage() {
                         variant="outline"
                         size="sm"
                         disabled={isOrganizingTranscript}
-                        className="text-xs h-7 bg-black text-cyan-400 border-cyan-500 hover:bg-cyan-500/10 edgy-border"
+                        className="text-xs h-7 bg-card text-primary border-primary hover:bg-primary/10 edgy-border"
                         data-testid="button-reorganize"
                       >
                         Reorganize
@@ -644,11 +644,11 @@ export default function CreatePage() {
                         showcaseForm.setValue("description", e.target.value);
                         showcaseForm.trigger("description");
                       }}
-                      className="min-h-[200px] edgy-border bg-gray-900 text-gray-300"
+                      className="min-h-[200px] edgy-border bg-card text-foreground"
                       placeholder="Edit your organized transcript..."
                       data-testid="textarea-organized-transcript"
                     />
-                    <p className="text-xs text-gray-400">
+                    <p className="text-xs text-muted-foreground">
                       Edit the organized content above before saving your project
                     </p>
                   </div>

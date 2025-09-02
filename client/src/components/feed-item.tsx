@@ -43,14 +43,23 @@ export function FeedItemComponent({ item }: FeedItemProps) {
 
   const getProjectTypeColor = (type: string) => {
     const colors: Record<string, string> = {
-      'UI/UX Design': 'bg-primary/10 text-primary',
-      'Mobile App': 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
-      'Web Platform': 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200',
-      'Data Viz': 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
-      'Design System': 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200',
-      'EdTech': 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200'
+      'video': 'bg-primary/20 text-primary border border-primary/30',
+      'photography': 'bg-secondary/20 text-secondary border border-secondary/30',
+      'design': 'bg-accent/20 text-accent border border-accent/30',
+      'writing': 'bg-primary/15 text-primary border border-primary/20',
+      'website': 'bg-secondary/15 text-secondary border border-secondary/20',
+      'UI/UX Design': 'bg-primary/20 text-primary border border-primary/30',
+      'Mobile App': 'bg-secondary/20 text-secondary border border-secondary/30',
+      'Web Platform': 'bg-accent/20 text-accent border border-accent/30',
+      'Data Viz': 'bg-primary/15 text-primary border border-primary/20',
+      'Design System': 'bg-secondary/15 text-secondary border border-secondary/20',
+      'EdTech': 'bg-accent/15 text-accent border border-accent/20',
+      'development': 'bg-primary/20 text-primary border border-primary/30',
+      'education': 'bg-secondary/20 text-secondary border border-secondary/30',
+      'ui/ux design': 'bg-accent/20 text-accent border border-accent/30',
+      'mobile app': 'bg-secondary/20 text-secondary border border-secondary/30'
     };
-    return colors[type] || 'bg-muted text-muted-foreground';
+    return colors[type.toLowerCase()] || 'bg-primary/15 text-primary border border-primary/20';
   };
 
   return (

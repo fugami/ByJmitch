@@ -15,7 +15,7 @@
   --secondary: hsl(16 100% 50%); /* Orange secondary */
   --secondary-foreground: hsl(0 0% 95%);
   --muted: hsla(0, 0%, 15%, 0.7); /* Muted dark with transparency */
-  --muted-foreground: hsl(0 0% 70%); /* Light gray for muted text */
+  --muted-foreground: hsl(0 0% 85%); /* Lighter for better readability on gradient */
   --accent: hsl(9 100% 64%); /* Coral accent color */
   --accent-foreground: hsl(0 0% 95%);
   --destructive: hsl(348 100% 60%); /* Bright red for destructive actions */
