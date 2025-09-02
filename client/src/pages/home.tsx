@@ -17,7 +17,7 @@ export default function Home() {
                 <span className="text-primary-foreground font-semibold text-lg">J</span>
               </div>
               <div>
-                <h1 className="text-xl font-semibold">Jordan Williams</h1>
+                <h1 className="text-xl font-semibold">Jordan Mitchell</h1>
                 <p className="text-sm text-muted-foreground">Creative Developer</p>
               </div>
             </div>
@@ -44,7 +44,6 @@ export default function Home() {
           </div>
         </div>
       </header>
-
       {/* Tab Navigation */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
         <div className="border-b border-border">
@@ -74,13 +73,11 @@ export default function Home() {
           </nav>
         </div>
       </div>
-
       {/* Tab Content */}
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {activeTab === 'feed' && <FeedTab />}
         {activeTab === 'showcase' && <ShowcaseTab />}
       </main>
-
       {/* Footer */}
       <footer className="border-t border-border mt-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
