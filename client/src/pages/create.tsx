@@ -94,8 +94,9 @@ export default function CreatePage() {
         }
       });
 
-      setShowcaseOrganizedTranscript(response.content);
-      showcaseForm.setValue("description", response.content);
+      const data = await response.json();
+      setShowcaseOrganizedTranscript(data.content);
+      showcaseForm.setValue("description", data.content);
       showcaseForm.trigger("description");
     } catch (error) {
       console.error('Organization error:', error);
