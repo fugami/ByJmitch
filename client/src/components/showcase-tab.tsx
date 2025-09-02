@@ -111,9 +111,18 @@ export function ShowcaseTab() {
               const projectImages = getProjectImages(project, index);
               
               return (
-                <div className="flex space-x-1">
+                <motion.div 
+                  className="flex"
+                  animate={{
+                    gap: "0px"
+                  }}
+                  whileHover={{
+                    gap: "5px"
+                  }}
+                  transition={{ duration: 0.2, ease: "easeOut" }}
+                >
                   {projectImages.map((img, i) => (
-                    <div key={i} className="w-16 h-16 overflow-hidden">
+                    <div key={i} className="w-16 h-24 overflow-hidden">
                       <img 
                         src={img}
                         alt=""
@@ -122,22 +131,29 @@ export function ShowcaseTab() {
                       />
                     </div>
                   ))}
-                </div>
+                </motion.div>
               );
             })()}
           </div>
 
-          {/* Project Title - Right Justified */}
-          <div className="flex-1 min-w-0 mr-8 text-right">
+          {/* Spacer to push content right */}
+          <div className="flex-1"></div>
+
+          {/* Project Info & Action */}
+          <div className="flex-shrink-0 text-right space-y-1">
+            {/* Project Title */}
             <h3 className="text-sm text-foreground font-light tracking-wide uppercase leading-tight" data-testid={`project-title-${project.id}`}>
               {project.title}
             </h3>
-          </div>
-
-          {/* Action Button */}
-          <div className="flex-shrink-0">
+            
+            {/* Project Type */}
+            <div className="text-xs text-muted-foreground font-light tracking-wide uppercase">
+              {project.projectType}
+            </div>
+            
+            {/* Action Button */}
             <button 
-              className="px-4 py-2 border border-border text-xs text-muted-foreground hover:text-foreground hover:border-foreground transition-colors duration-200 font-light tracking-wide uppercase"
+              className="mt-2 px-4 py-2 bg-foreground text-background text-xs hover:bg-foreground/90 transition-colors duration-200 font-light tracking-wide uppercase"
               data-testid={`button-view-project-${project.id}`}
             >
               VIEW
