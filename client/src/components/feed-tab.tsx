@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { Post } from "@shared/schema";
 import { Heatmap } from "./heatmap";
 import { AudioPlayer } from "./ui/audio-player";
@@ -8,6 +9,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 
 export function FeedTab() {
+  const [, navigate] = useLocation();
   const { data: allPosts, isLoading } = useQuery<Post[]>({
     queryKey: ['/api/posts'],
   });
@@ -78,7 +80,7 @@ export function FeedTab() {
                 data-testid={`feed-item-${item.id}`}
               >
                 <div className="flex items-center space-x-3 flex-1">
-                  {item.isShowcase && (
+                  {item.type === 'showcase' && (
                     <Star className="w-4 h-4 text-amber-500 flex-shrink-0" />
                   )}
                   <span className={`font-light leading-relaxed ${
@@ -113,48 +115,84 @@ export function FeedTab() {
                     className="overflow-hidden"
                   >
                     <div className="pl-7 pb-4 pt-2" data-testid={`feed-item-content-${item.id}`}>
-                      {/* Display multiple images if available */}
-                      {(item.imageUrls && item.imageUrls.length > 0) ? (
-                        <div className={`mb-3 ${item.imageUrls.length === 1 ? 'max-w-md' : 'grid grid-cols-2 gap-2 max-w-2xl'}`}>
-                          {item.imageUrls.map((imageUrl, index) => (
-                            <img 
-                              key={index}
-                              src={imageUrl} 
-                              alt={`${item.title} image ${index + 1}`}
-                              className="w-full h-48 object-cover rounded-lg"
-                            />
-                          ))}
-                        </div>
-                      ) : item.imageUrl && (
-                        <img 
-                          src={item.imageUrl} 
-                          alt={item.title}
-                          className="w-full max-w-md h-48 object-cover rounded-lg mb-3"
-                        />
-                      )}
-                      
-                      {item.voiceRecordingUrl && (
-                        <div className="mb-3">
-                          <AudioPlayer audioUrl={item.voiceRecordingUrl} />
-                        </div>
-                      )}
-                      
-                      {item.description && (
-                        <p className="text-muted-foreground font-light leading-relaxed mb-3 max-w-lg">
-                          {item.description}
-                        </p>
-                      )}
-
-                      {item.details && (
-                        <div className="space-y-1 text-sm">
-                          {typeof item.details === 'object' && Object.entries(item.details).map(([key, value]) => (
-                            <div key={key} className="flex">
-                              <span className="text-muted-foreground font-mono text-xs w-24 flex-shrink-0">
-                                {key.replace(/([A-Z])/g, ' $1').trim()}:
-                              </span>
-                              <span className="text-foreground font-light">{String(value)}</span>
+                      {item.type === 'showcase' ? (
+                        // Showcase projects: only show images and view more button
+                        <div>
+                          {/* Display multiple images if available */}
+                          {(item.imageUrls && item.imageUrls.length > 0) ? (
+                            <div className={`mb-3 ${item.imageUrls.length === 1 ? 'max-w-md' : 'grid grid-cols-2 gap-2 max-w-2xl'}`}>
+                              {item.imageUrls.map((imageUrl, index) => (
+                                <img 
+                                  key={index}
+                                  src={imageUrl} 
+                                  alt={`${item.title} image ${index + 1}`}
+                                  className="w-full h-48 object-cover rounded-lg"
+                                />
+                              ))}
                             </div>
-                          ))}
+                          ) : item.imageUrl && (
+                            <img 
+                              src={item.imageUrl} 
+                              alt={item.title}
+                              className="w-full max-w-md h-48 object-cover rounded-lg mb-3"
+                            />
+                          )}
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            onClick={() => navigate(`/project/${item.id}`)}
+                            className="mt-2"
+                          >
+                            View More
+                          </Button>
+                        </div>
+                      ) : (
+                        // Ship posts: show all content
+                        <div>
+                          {/* Display multiple images if available */}
+                          {(item.imageUrls && item.imageUrls.length > 0) ? (
+                            <div className={`mb-3 ${item.imageUrls.length === 1 ? 'max-w-md' : 'grid grid-cols-2 gap-2 max-w-2xl'}`}>
+                              {item.imageUrls.map((imageUrl, index) => (
+                                <img 
+                                  key={index}
+                                  src={imageUrl} 
+                                  alt={`${item.title} image ${index + 1}`}
+                                  className="w-full h-48 object-cover rounded-lg"
+                                />
+                              ))}
+                            </div>
+                          ) : item.imageUrl && (
+                            <img 
+                              src={item.imageUrl} 
+                              alt={item.title}
+                              className="w-full max-w-md h-48 object-cover rounded-lg mb-3"
+                            />
+                          )}
+                          
+                          {item.voiceRecordingUrl && (
+                            <div className="mb-3">
+                              <AudioPlayer audioUrl={item.voiceRecordingUrl} />
+                            </div>
+                          )}
+                          
+                          {item.description && (
+                            <p className="text-muted-foreground font-light leading-relaxed mb-3 max-w-lg">
+                              {item.description}
+                            </p>
+                          )}
+
+                          {item.details && (
+                            <div className="space-y-1 text-sm">
+                              {typeof item.details === 'object' && Object.entries(item.details).map(([key, value]) => (
+                                <div key={key} className="flex">
+                                  <span className="text-muted-foreground font-mono text-xs w-24 flex-shrink-0">
+                                    {key.replace(/([A-Z])/g, ' $1').trim()}:
+                                  </span>
+                                  <span className="text-foreground font-light">{String(value)}</span>
+                                </div>
+                              ))}
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>
