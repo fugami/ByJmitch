@@ -367,8 +367,10 @@ export function FeedTab() {
                   : feedItems?.filter(item => item.type === 'showcase') || [];
                 
                 const typeCounts = items.reduce((acc, item) => {
-                  const category = item.category;
-                  acc[category] = (acc[category] || 0) + 1;
+                  const categories = item.categories || [];
+                  categories.forEach(category => {
+                    acc[category] = (acc[category] || 0) + 1;
+                  });
                   return acc;
                 }, {} as Record<string, number>);
                 
