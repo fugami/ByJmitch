@@ -243,10 +243,7 @@ export function FeedTab() {
                   }).length || 0}
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-xs text-muted-foreground font-mono">PRIVATE:</span>
-                <span className="text-xs font-mono">{feedItems?.filter(item => item.isPrivate).length || 0}</span>
-              </div>
+              
             </div>
           </div>
 
