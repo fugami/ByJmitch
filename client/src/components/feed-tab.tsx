@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { FeedItem, ShowcaseProject } from "@shared/schema";
+import { Post } from "@shared/schema";
 import { Heatmap } from "./heatmap";
 import { AudioPlayer } from "./ui/audio-player";
 import { Star, ChevronDown, BarChart3, PieChart } from "lucide-react";
@@ -8,13 +8,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 
 export function FeedTab() {
-  const { data: feedItems, isLoading } = useQuery<FeedItem[]>({
-    queryKey: ['/api/feed-items'],
+  const { data: allPosts, isLoading } = useQuery<Post[]>({
+    queryKey: ['/api/posts'],
   });
-  
-  const { data: showcaseProjects } = useQuery<ShowcaseProject[]>({
-    queryKey: ['/api/showcase-projects'],
-  });
+
+  // Filter posts by type
+  const feedItems = allPosts?.filter(post => post.type === 'ship') || [];
+  const showcaseProjects = allPosts?.filter(post => post.type === 'showcase') || [];
 
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
   const [analyticsView, setAnalyticsView] = useState<'ships' | 'all'>('ships');

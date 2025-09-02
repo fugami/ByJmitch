@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { FeedItem, ShowcaseProject } from "@shared/schema";
+import { Post } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,75 +18,46 @@ export function AdminPage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: feedItems, isLoading: feedLoading } = useQuery<FeedItem[]>({
-    queryKey: ['/api/feed-items'],
+  const { data: allPosts, isLoading } = useQuery<Post[]>({
+    queryKey: ['/api/posts'],
   });
 
-  const { data: showcaseProjects, isLoading: showcaseLoading } = useQuery<ShowcaseProject[]>({
-    queryKey: ['/api/showcase-projects'],
-  });
+  // Filter posts by type
+  const feedItems = allPosts?.filter(post => post.type === 'ship') || [];
+  const showcaseProjects = allPosts?.filter(post => post.type === 'showcase') || [];
 
-  // Mutations for feed items
-  const updateFeedMutation = useMutation({
+  // Unified post mutations
+  const updatePostMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string; data: any }) => {
-      const response = await apiRequest('PUT', `/api/feed-items/${id}`, data);
+      const response = await apiRequest('PUT', `/api/posts/${id}`, data);
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/feed-items'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
       setEditingFeedItem(null);
-      setEditData({});
-      toast({ description: "Feed item updated successfully" });
-    },
-    onError: () => {
-      toast({ description: "Failed to update feed item", variant: "destructive" });
-    }
-  });
-
-  const deleteFeedMutation = useMutation({
-    mutationFn: async (id: string) => {
-      await apiRequest('DELETE', `/api/feed-items/${id}`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/feed-items'] });
-      toast({ description: "Feed item deleted successfully" });
-    },
-    onError: () => {
-      toast({ description: "Failed to delete feed item", variant: "destructive" });
-    }
-  });
-
-  // Mutations for showcase projects
-  const updateShowcaseMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: any }) => {
-      const response = await apiRequest('PUT', `/api/showcase-projects/${id}`, data);
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/showcase-projects'] });
       setEditingShowcase(null);
       setEditData({});
-      toast({ description: "Showcase project updated successfully" });
+      toast({ description: "Post updated successfully" });
     },
     onError: () => {
-      toast({ description: "Failed to update showcase project", variant: "destructive" });
+      toast({ description: "Failed to update post", variant: "destructive" });
     }
   });
 
-  const deleteShowcaseMutation = useMutation({
+  const deletePostMutation = useMutation({
     mutationFn: async (id: string) => {
-      await apiRequest('DELETE', `/api/showcase-projects/${id}`);
+      await apiRequest('DELETE', `/api/posts/${id}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/showcase-projects'] });
-      toast({ description: "Showcase project deleted successfully" });
+      queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
+      toast({ description: "Post deleted successfully" });
     },
     onError: () => {
-      toast({ description: "Failed to delete showcase project", variant: "destructive" });
+      toast({ description: "Failed to delete post", variant: "destructive" });
     }
   });
 
-  const startEdit = (type: 'feed' | 'showcase', item: FeedItem | ShowcaseProject) => {
+  const startEdit = (type: 'feed' | 'showcase', item: Post) => {
     if (type === 'feed') {
       setEditingFeedItem(item.id);
       setEditData({
@@ -112,18 +83,14 @@ export function AdminPage() {
   };
 
   const saveEdit = (type: 'feed' | 'showcase', id: string) => {
-    if (type === 'feed') {
-      updateFeedMutation.mutate({ id, data: editData });
-    } else {
-      updateShowcaseMutation.mutate({ id, data: editData });
-    }
+    updatePostMutation.mutate({ id, data: editData });
   };
 
   const formatDate = (dateString: string | Date) => {
     return new Date(dateString).toLocaleDateString();
   };
 
-  if (feedLoading || showcaseLoading) {
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-background p-8">
         <div className="max-w-6xl mx-auto">
@@ -167,7 +134,7 @@ export function AdminPage() {
                           <Button
                             size="sm"
                             onClick={() => saveEdit('feed', item.id)}
-                            disabled={updateFeedMutation.isPending}
+                            disabled={updatePostMutation.isPending}
                             data-testid={`button-save-${item.id}`}
                           >
                             <Save className="w-4 h-4" />
@@ -194,8 +161,8 @@ export function AdminPage() {
                           <Button
                             size="sm"
                             variant="destructive"
-                            onClick={() => deleteFeedMutation.mutate(item.id)}
-                            disabled={deleteFeedMutation.isPending}
+                            onClick={() => deletePostMutation.mutate(item.id)}
+                            disabled={deletePostMutation.isPending}
                             data-testid={`button-delete-${item.id}`}
                           >
                             <Trash2 className="w-4 h-4" />
@@ -261,7 +228,7 @@ export function AdminPage() {
                           <Button
                             size="sm"
                             onClick={() => saveEdit('showcase', project.id)}
-                            disabled={updateShowcaseMutation.isPending}
+                            disabled={updatePostMutation.isPending}
                             data-testid={`button-save-${project.id}`}
                           >
                             <Save className="w-4 h-4" />
@@ -288,8 +255,8 @@ export function AdminPage() {
                           <Button
                             size="sm"
                             variant="destructive"
-                            onClick={() => deleteShowcaseMutation.mutate(project.id)}
-                            disabled={deleteShowcaseMutation.isPending}
+                            onClick={() => deletePostMutation.mutate(project.id)}
+                            disabled={deletePostMutation.isPending}
                             data-testid={`button-delete-${project.id}`}
                           >
                             <Trash2 className="w-4 h-4" />

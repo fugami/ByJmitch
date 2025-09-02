@@ -1,16 +1,23 @@
-import { type FeedItem, type InsertFeedItem, type ShowcaseProject, type InsertShowcaseProject, type ActivityData, type InsertActivityData, feedItems, showcaseProjects, activityData } from "@shared/schema";
+import { type FeedItem, type InsertFeedItem, type ShowcaseProject, type InsertShowcaseProject, type ActivityData, type InsertActivityData, type Post, type InsertPost, type InsertShipPost, type InsertShowcasePost, feedItems, showcaseProjects, activityData, posts } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
-  // Feed Items
+  // Unified Posts
+  getPosts(): Promise<Post[]>;
+  getPostsByType(type: 'ship' | 'showcase'): Promise<Post[]>;
+  getPostById(id: string): Promise<Post | null>;
+  createPost(post: InsertShipPost | InsertShowcasePost): Promise<Post>;
+  updatePost(id: string, post: Partial<InsertPost>): Promise<Post | null>;
+  deletePost(id: string): Promise<boolean>;
+  
+  // Legacy methods - for backward compatibility during migration
   getFeedItems(): Promise<FeedItem[]>;
   createFeedItem(item: InsertFeedItem): Promise<FeedItem>;
   updateFeedItem(id: string, item: Partial<InsertFeedItem>): Promise<FeedItem | null>;
   deleteFeedItem(id: string): Promise<boolean>;
   
-  // Showcase Projects
   getShowcaseProjects(): Promise<ShowcaseProject[]>;
   getShowcaseProjectById(id: string): Promise<ShowcaseProject | null>;
   createShowcaseProject(project: InsertShowcaseProject): Promise<ShowcaseProject>;
@@ -24,6 +31,71 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
+  // Unified Posts Methods
+  async getPosts(): Promise<Post[]> {
+    return await db.select().from(posts).orderBy(desc(posts.timestamp));
+  }
+
+  async getPostsByType(type: 'ship' | 'showcase'): Promise<Post[]> {
+    return await db.select().from(posts).where(eq(posts.type, type)).orderBy(desc(posts.timestamp));
+  }
+
+  async getPostById(id: string): Promise<Post | null> {
+    const [post] = await db.select().from(posts).where(eq(posts.id, id));
+    return post || null;
+  }
+
+  async createPost(insertPost: InsertShipPost | InsertShowcasePost): Promise<Post> {
+    const insertData = {
+      ...insertPost,
+      imageUrls: insertPost.imageUrls as string[] | null
+    };
+    const [post] = await db
+      .insert(posts)
+      .values([insertData])
+      .returning();
+    
+    // Update activity data when creating a ship
+    if (post.type === 'ship') {
+      const today = new Date().toISOString().split('T')[0];
+      const existing = await db.select().from(activityData).where(eq(activityData.date, today));
+      
+      if (existing.length > 0) {
+        await db
+          .update(activityData)
+          .set({ shipCount: existing[0].shipCount + 1 })
+          .where(eq(activityData.date, today));
+      } else {
+        await db
+          .insert(activityData)
+          .values([{ date: today, shipCount: 1 }]);
+      }
+    }
+    
+    return post;
+  }
+
+  async updatePost(id: string, post: Partial<InsertPost>): Promise<Post | null> {
+    const updateData = {
+      ...post,
+      imageUrls: post.imageUrls as string[] | null
+    };
+    const [updatedPost] = await db
+      .update(posts)
+      .set(updateData)
+      .where(eq(posts.id, id))
+      .returning();
+    return updatedPost || null;
+  }
+
+  async deletePost(id: string): Promise<boolean> {
+    const result = await db
+      .delete(posts)
+      .where(eq(posts.id, id));
+    return true; // Drizzle doesn't return count, assume success if no error
+  }
+
+  // Legacy Methods - for backward compatibility
   async getFeedItems(): Promise<FeedItem[]> {
     return await db.select().from(feedItems).orderBy(desc(feedItems.timestamp));
   }
@@ -482,6 +554,243 @@ export class MemStorage implements IStorage {
 
   async deleteShowcaseProject(id: string): Promise<boolean> {
     return this.showcaseProjects.delete(id);
+  }
+
+  // Unified Posts Methods - For MemStorage compatibility
+  async getPosts(): Promise<Post[]> {
+    // Convert legacy data to new format - this is a temporary compatibility layer
+    const posts: Post[] = [];
+    
+    // Add feed items as ship posts
+    for (const [id, item] of this.feedItems) {
+      posts.push({
+        id: item.id,
+        title: item.title,
+        description: item.description || null,
+        type: 'ship',
+        category: item.category,
+        projectType: null,
+        clientType: null,
+        isPrivate: item.isPrivate,
+        details: item.details,
+        stats: null,
+        imageUrl: item.imageUrl,
+        imageUrls: item.imageUrls,
+        voiceRecordingUrl: item.voiceRecordingUrl,
+        transcript: item.transcript,
+        organizedTranscript: null,
+        date: null,
+        duration: null,
+        tools: null,
+        timestamp: item.timestamp
+      });
+    }
+    
+    // Add showcase projects as showcase posts
+    for (const [id, project] of this.showcaseProjects) {
+      posts.push({
+        id: project.id,
+        title: project.title,
+        description: project.description,
+        type: 'showcase',
+        category: null,
+        projectType: project.projectType,
+        clientType: project.clientType,
+        isPrivate: false,
+        details: null,
+        stats: project.stats,
+        imageUrl: project.imageUrl,
+        imageUrls: project.imageUrls,
+        voiceRecordingUrl: project.voiceRecordingUrl,
+        transcript: project.transcript,
+        organizedTranscript: project.organizedTranscript,
+        date: project.date,
+        duration: project.duration,
+        tools: project.tools,
+        timestamp: new Date() // MemStorage doesn't track creation time for showcase
+      });
+    }
+    
+    return posts.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
+  }
+
+  async getPostsByType(type: 'ship' | 'showcase'): Promise<Post[]> {
+    const allPosts = await this.getPosts();
+    return allPosts.filter(post => post.type === type);
+  }
+
+  async getPostById(id: string): Promise<Post | null> {
+    const allPosts = await this.getPosts();
+    return allPosts.find(post => post.id === id) || null;
+  }
+
+  async createPost(insertPost: InsertShipPost | InsertShowcasePost): Promise<Post> {
+    // For MemStorage, redirect to legacy methods for now
+    if (insertPost.type === 'ship') {
+      const feedItem = await this.createFeedItem({
+        title: insertPost.title,
+        description: insertPost.description || undefined,
+        category: insertPost.category,
+        isShowcase: false,
+        isPrivate: insertPost.isPrivate,
+        details: insertPost.details,
+        imageUrl: insertPost.imageUrl,
+        imageUrls: insertPost.imageUrls,
+        voiceRecordingUrl: insertPost.voiceRecordingUrl,
+        transcript: insertPost.transcript
+      });
+      
+      // Convert to Post format
+      return {
+        id: feedItem.id,
+        title: feedItem.title,
+        description: feedItem.description || null,
+        type: 'ship',
+        category: feedItem.category,
+        projectType: null,
+        clientType: null,
+        isPrivate: feedItem.isPrivate,
+        details: feedItem.details,
+        stats: null,
+        imageUrl: feedItem.imageUrl,
+        imageUrls: feedItem.imageUrls,
+        voiceRecordingUrl: feedItem.voiceRecordingUrl,
+        transcript: feedItem.transcript,
+        organizedTranscript: null,
+        date: null,
+        duration: null,
+        tools: null,
+        timestamp: feedItem.timestamp
+      };
+    } else {
+      const showcase = await this.createShowcaseProject({
+        title: insertPost.title,
+        description: insertPost.description || '',
+        projectType: insertPost.projectType,
+        clientType: insertPost.clientType,
+        date: insertPost.date,
+        duration: insertPost.duration,
+        tools: insertPost.tools,
+        imageUrl: insertPost.imageUrl,
+        imageUrls: insertPost.imageUrls,
+        voiceRecordingUrl: insertPost.voiceRecordingUrl,
+        transcript: insertPost.transcript,
+        organizedTranscript: insertPost.organizedTranscript,
+        stats: insertPost.stats
+      });
+      
+      // Convert to Post format
+      return {
+        id: showcase.id,
+        title: showcase.title,
+        description: showcase.description,
+        type: 'showcase',
+        category: null,
+        projectType: showcase.projectType,
+        clientType: showcase.clientType,
+        isPrivate: false,
+        details: null,
+        stats: showcase.stats,
+        imageUrl: showcase.imageUrl,
+        imageUrls: showcase.imageUrls,
+        voiceRecordingUrl: showcase.voiceRecordingUrl,
+        transcript: showcase.transcript,
+        organizedTranscript: showcase.organizedTranscript,
+        date: showcase.date,
+        duration: showcase.duration,
+        tools: showcase.tools,
+        timestamp: new Date()
+      };
+    }
+  }
+
+  async updatePost(id: string, post: Partial<InsertPost>): Promise<Post | null> {
+    // Check if it's a feed item or showcase project
+    if (this.feedItems.has(id)) {
+      const updatedItem = await this.updateFeedItem(id, {
+        title: post.title,
+        description: post.description || undefined,
+        category: post.category,
+        isPrivate: post.isPrivate,
+        details: post.details,
+        imageUrl: post.imageUrl,
+        imageUrls: post.imageUrls,
+        voiceRecordingUrl: post.voiceRecordingUrl,
+        transcript: post.transcript
+      });
+      if (!updatedItem) return null;
+      
+      // Convert to Post format
+      return {
+        id: updatedItem.id,
+        title: updatedItem.title,
+        description: updatedItem.description || null,
+        type: 'ship',
+        category: updatedItem.category,
+        projectType: null,
+        clientType: null,
+        isPrivate: updatedItem.isPrivate,
+        details: updatedItem.details,
+        stats: null,
+        imageUrl: updatedItem.imageUrl,
+        imageUrls: updatedItem.imageUrls,
+        voiceRecordingUrl: updatedItem.voiceRecordingUrl,
+        transcript: updatedItem.transcript,
+        organizedTranscript: null,
+        date: null,
+        duration: null,
+        tools: null,
+        timestamp: updatedItem.timestamp
+      };
+    } else if (this.showcaseProjects.has(id)) {
+      const updatedProject = await this.updateShowcaseProject(id, {
+        title: post.title,
+        description: post.description || '',
+        projectType: post.projectType,
+        clientType: post.clientType,
+        date: post.date,
+        duration: post.duration,
+        tools: post.tools,
+        imageUrl: post.imageUrl,
+        imageUrls: post.imageUrls,
+        voiceRecordingUrl: post.voiceRecordingUrl,
+        transcript: post.transcript,
+        organizedTranscript: post.organizedTranscript,
+        stats: post.stats
+      });
+      if (!updatedProject) return null;
+      
+      // Convert to Post format
+      return {
+        id: updatedProject.id,
+        title: updatedProject.title,
+        description: updatedProject.description,
+        type: 'showcase',
+        category: null,
+        projectType: updatedProject.projectType,
+        clientType: updatedProject.clientType,
+        isPrivate: false,
+        details: null,
+        stats: updatedProject.stats,
+        imageUrl: updatedProject.imageUrl,
+        imageUrls: updatedProject.imageUrls,
+        voiceRecordingUrl: updatedProject.voiceRecordingUrl,
+        transcript: updatedProject.transcript,
+        organizedTranscript: updatedProject.organizedTranscript,
+        date: updatedProject.date,
+        duration: updatedProject.duration,
+        tools: updatedProject.tools,
+        timestamp: new Date()
+      };
+    }
+    return null;
+  }
+
+  async deletePost(id: string): Promise<boolean> {
+    // Try deleting from both collections
+    const deletedFromFeed = this.feedItems.delete(id);
+    const deletedFromShowcase = this.showcaseProjects.delete(id);
+    return deletedFromFeed || deletedFromShowcase;
   }
 }
 

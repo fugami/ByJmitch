@@ -52,9 +52,9 @@ export default function CreatePage() {
   });
 
   const createShipMutation = useMutation({
-    mutationFn: (data: any) => apiRequest('POST', '/api/feed-items', data),
+    mutationFn: (data: any) => apiRequest('POST', '/api/posts', { ...data, type: 'ship' }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/feed-items'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
       queryClient.invalidateQueries({ queryKey: ['/api/activity-data'] });
       shipForm.reset();
       setShipImageFiles([]);
@@ -63,10 +63,9 @@ export default function CreatePage() {
   });
 
   const createShowcaseMutation = useMutation({
-    mutationFn: (data: any) => apiRequest('POST', '/api/showcase-projects', data),
+    mutationFn: (data: any) => apiRequest('POST', '/api/posts', { ...data, type: 'showcase' }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/showcase-projects'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/feed-items'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/posts'] });
       showcaseForm.reset();
       setShowcaseImageFiles([]);
       setShowcaseVoiceRecording(null);
@@ -281,27 +280,8 @@ export default function CreatePage() {
       clientType: "Personal", // Default value since we removed this field
     };
     
-    try {
-      // Create the showcase project first
-      await createShowcaseMutation.mutateAsync(cleanData);
-      
-      // Then create a feed item for the showcase
-      const feedData = {
-        title: `Jordan launched the ${data.title} project`,
-        category: "Project Launch",
-        isShowcase: true,
-        isPrivate: false,
-        imageUrl: imageUrls[0] || undefined,
-        imageUrls: imageUrls,
-        voiceRecordingUrl: voiceRecordingUrl,
-        transcript: showcaseTranscript,
-      };
-      
-      await apiRequest('POST', '/api/feed-items', feedData);
-      queryClient.invalidateQueries({ queryKey: ['/api/feed-items'] });
-    } catch (error) {
-      // Error handling is done by the mutations
-    }
+    // Create the unified post (no need for separate feed item anymore)
+    createShowcaseMutation.mutate(cleanData);
   };
 
   const handleFileChange = (files: FileList | null, type: 'ship' | 'showcase') => {

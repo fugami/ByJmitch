@@ -1,12 +1,95 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertFeedItemSchema, insertShowcaseProjectSchema, insertActivityDataSchema } from "@shared/schema";
+import { insertFeedItemSchema, insertShowcaseProjectSchema, insertActivityDataSchema, insertShipPostSchema, insertShowcasePostSchema } from "@shared/schema";
 import { transcribeAudio } from "./transcription";
 import { organizeTranscript } from "./blog-generation";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Feed Items
+  // Unified Posts API
+  app.get("/api/posts", async (req, res) => {
+    try {
+      const { type } = req.query;
+      let posts;
+      if (type === 'ship' || type === 'showcase') {
+        posts = await storage.getPostsByType(type);
+      } else {
+        posts = await storage.getPosts();
+      }
+      res.json(posts);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch posts" });
+    }
+  });
+
+  app.get("/api/posts/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const post = await storage.getPostById(id);
+      if (!post) {
+        return res.status(404).json({ message: "Post not found" });
+      }
+      res.json(post);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch post" });
+    }
+  });
+
+  app.post("/api/posts", async (req, res) => {
+    try {
+      console.log("Received post data:", JSON.stringify(req.body, null, 2));
+      
+      // Validate based on post type
+      let validatedData;
+      if (req.body.type === 'ship') {
+        validatedData = insertShipPostSchema.parse(req.body);
+      } else if (req.body.type === 'showcase') {
+        validatedData = insertShowcasePostSchema.parse(req.body);
+      } else {
+        return res.status(400).json({ message: "Invalid post type. Must be 'ship' or 'showcase'" });
+      }
+      
+      console.log("Validated post data:", JSON.stringify(validatedData, null, 2));
+      const post = await storage.createPost(validatedData);
+      console.log("Created post:", JSON.stringify(post, null, 2));
+      res.status(201).json(post);
+    } catch (error) {
+      console.error("Error creating post:", error);
+      res.status(400).json({ message: "Invalid post data" });
+    }
+  });
+
+  app.put("/api/posts/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      // Use partial validation for updates
+      const validatedData = req.body; // TODO: Add proper partial validation
+      const post = await storage.updatePost(id, validatedData);
+      if (!post) {
+        return res.status(404).json({ message: "Post not found" });
+      }
+      res.json(post);
+    } catch (error) {
+      console.error("Error updating post:", error);
+      res.status(400).json({ message: "Invalid post data" });
+    }
+  });
+
+  app.delete("/api/posts/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deletePost(id);
+      if (!success) {
+        return res.status(404).json({ message: "Post not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting post:", error);
+      res.status(500).json({ message: "Failed to delete post" });
+    }
+  });
+
+  // Legacy APIs - Feed Items
   app.get("/api/feed-items", async (req, res) => {
     try {
       const feedItems = await storage.getFeedItems();

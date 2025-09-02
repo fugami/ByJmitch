@@ -3,6 +3,30 @@ import { pgTable, text, varchar, boolean, timestamp, integer, jsonb } from "driz
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Unified posts table that replaces both feedItems and showcaseProjects
+export const posts = pgTable("posts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  description: text("description"),
+  type: text("type").notNull(), // "ship" or "showcase"
+  category: text("category"), // For ship posts
+  projectType: text("project_type"), // For showcase posts
+  clientType: text("client_type"), // For showcase posts - "Client" or "Personal"
+  isPrivate: boolean("is_private").default(false).notNull(),
+  details: jsonb("details"), // For ship posts - flexible metadata
+  stats: jsonb("stats"), // For showcase posts - download count, rating, etc.
+  imageUrl: text("image_url"),
+  imageUrls: jsonb("image_urls").$type<string[]>(),
+  voiceRecordingUrl: text("voice_recording_url"),
+  transcript: text("transcript"),
+  organizedTranscript: text("organized_transcript"), // For showcase posts
+  date: text("date"), // For showcase posts - project date
+  duration: text("duration"), // For showcase posts
+  tools: text("tools"), // For showcase posts
+  timestamp: timestamp("timestamp").defaultNow().notNull(), // Creation timestamp
+});
+
+// Keep legacy tables for now to avoid breaking existing data during migration
 export const feedItems = pgTable("feed_items", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   title: text("title").notNull(),
@@ -41,6 +65,36 @@ export const activityData = pgTable("activity_data", {
   shipCount: integer("ship_count").default(0).notNull(),
 });
 
+// New unified post schemas
+export const insertPostSchema = createInsertSchema(posts).omit({
+  id: true,
+  timestamp: true,
+});
+
+export const insertShipPostSchema = insertPostSchema.extend({
+  type: z.literal("ship"),
+  category: z.string().min(1),
+}).omit({
+  projectType: true,
+  clientType: true,
+  organizedTranscript: true,
+  date: true,
+  duration: true,
+  tools: true,
+  stats: true,
+});
+
+export const insertShowcasePostSchema = insertPostSchema.extend({
+  type: z.literal("showcase"),
+  projectType: z.string().min(1),
+  clientType: z.string().min(1),
+  date: z.string().min(1),
+}).omit({
+  category: true,
+  details: true,
+});
+
+// Legacy schemas - keep for backward compatibility during migration
 export const insertFeedItemSchema = createInsertSchema(feedItems).omit({
   id: true,
   timestamp: true,
@@ -54,6 +108,13 @@ export const insertActivityDataSchema = createInsertSchema(activityData).omit({
   id: true,
 });
 
+// New unified types
+export type InsertPost = z.infer<typeof insertPostSchema>;
+export type InsertShipPost = z.infer<typeof insertShipPostSchema>;
+export type InsertShowcasePost = z.infer<typeof insertShowcasePostSchema>;
+export type Post = typeof posts.$inferSelect;
+
+// Legacy types - keep for backward compatibility
 export type InsertFeedItem = z.infer<typeof insertFeedItemSchema>;
 export type FeedItem = typeof feedItems.$inferSelect;
 

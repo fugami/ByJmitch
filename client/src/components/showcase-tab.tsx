@@ -1,12 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
-import { ShowcaseProject } from "@shared/schema";
+import { Post } from "@shared/schema";
 import { motion } from "framer-motion";
 import { useLocation } from "wouter";
 
 export function ShowcaseTab() {
-  const { data: projects, isLoading } = useQuery<ShowcaseProject[]>({
-    queryKey: ['/api/showcase-projects'],
+  const { data: allPosts, isLoading } = useQuery<Post[]>({
+    queryKey: ['/api/posts'],
   });
+
+  // Filter posts to only show showcase projects
+  const projects = allPosts?.filter(post => post.type === 'showcase') || [];
   const [, navigate] = useLocation();
 
   const formatDate = (dateStr: string) => {
@@ -37,7 +40,7 @@ export function ShowcaseTab() {
   };
 
   // Get actual project images from the project data
-  const getProjectImages = (project: ShowcaseProject): string[] => {
+  const getProjectImages = (project: Post): string[] => {
     // First check if project has imageUrls array
     if (project.imageUrls && project.imageUrls.length > 0) {
       return project.imageUrls;
