@@ -364,12 +364,6 @@ export default function CreatePage() {
               SHOWCASE
             </Button>
           </div>
-          <p className="text-sm text-muted-foreground mt-2 font-mono">
-            {contentType === "ship" 
-              ? "Quick updates and progress logs - appears in feed only"
-              : "Full project documentation - appears in both showcase and feed"
-            }
-          </p>
         </div>
 
         {/* Ship Form */}
@@ -518,7 +512,7 @@ export default function CreatePage() {
               className="w-full font-bold uppercase tracking-widest edgy-border"
               data-testid="button-create-ship"
             >
-              {createShipMutation.isPending ? "CREATING..." : "CREATE PRACTICE"}
+              {createShipMutation.isPending ? "SHIPPING..." : "SHIP A PRACTICE"}
             </Button>
           </form>
         ) : (
@@ -766,7 +760,7 @@ export default function CreatePage() {
               className="w-full font-bold uppercase tracking-widest edgy-border"
               data-testid="button-create-showcase"
             >
-              {createShowcaseMutation.isPending ? "CREATING..." : "CREATE SHOWCASE"}
+              {createShowcaseMutation.isPending ? "SHIPPING..." : "SHIP A SHOWCASE"}
             </Button>
           </form>
         )}
