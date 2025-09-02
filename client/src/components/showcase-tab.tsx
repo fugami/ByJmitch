@@ -142,18 +142,18 @@ export function ShowcaseTab() {
           {/* Project Info & Action */}
           <div className="flex-shrink-0 text-right space-y-1">
             {/* Project Title */}
-            <h3 className="text-sm text-foreground font-light tracking-wide uppercase leading-tight" data-testid={`project-title-${project.id}`}>
+            <h3 className="text-sm text-primary font-bold tracking-widest uppercase leading-tight font-mono" data-testid={`project-title-${project.id}`}>
               {project.title}
             </h3>
             
             {/* Project Type */}
-            <div className="text-xs text-muted-foreground font-light tracking-wide uppercase">
+            <div className="text-xs text-accent font-mono tracking-wider uppercase">
               {project.projectType}
             </div>
             
             {/* Action Button */}
             <button 
-              className="mt-2 px-4 py-2 bg-foreground text-background text-xs hover:bg-foreground/90 transition-colors duration-200 font-light tracking-wide uppercase"
+              className="mt-2 px-4 py-2 bg-primary text-primary-foreground text-xs hover:bg-accent transition-colors duration-200 font-bold tracking-widest uppercase edgy-border"
               data-testid={`button-view-project-${project.id}`}
             >
               VIEW

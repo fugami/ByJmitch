@@ -81,11 +81,11 @@ export function Heatmap() {
 
   const getColorClass = (level: number) => {
     const colors = [
-      'bg-gray-100 dark:bg-gray-800',
-      'bg-green-200 dark:bg-green-900',
-      'bg-green-300 dark:bg-green-700',
-      'bg-green-400 dark:bg-green-600',
-      'bg-green-500 dark:bg-green-500'
+      'bg-muted',
+      'bg-accent/30',
+      'bg-accent/60',
+      'bg-accent/80',
+      'bg-accent'
     ];
     return colors[level] || colors[0];
   };
@@ -101,10 +101,10 @@ export function Heatmap() {
 
   return (
     <>
-      <div className="bg-card border border-border rounded-lg p-6 mb-6">
-        <h3 className="text-lg font-semibold mb-4">Shipping Activity</h3>
-        <p className="text-sm text-muted-foreground mb-4">
-          <span className="font-medium text-foreground">{stats.total} ships</span> in the last year
+      <div className="bg-card border border-border rounded-lg p-6 mb-6 edgy-border">
+        <h3 className="text-lg font-bold mb-4 text-primary uppercase tracking-widest">SHIPPING ACTIVITY</h3>
+        <p className="text-sm text-muted-foreground mb-4 font-mono">
+          <span className="font-bold text-accent">{stats.total} SHIPS</span> IN THE LAST YEAR
         </p>
         
         <div className="space-y-2">
@@ -139,24 +139,24 @@ export function Heatmap() {
         </div>
       </div>
 
-      <div className="bg-card border border-border rounded-lg p-6">
-        <h3 className="text-lg font-semibold mb-4">Quick Stats</h3>
+      <div className="bg-card border border-border rounded-lg p-6 edgy-border">
+        <h3 className="text-lg font-bold mb-4 text-primary uppercase tracking-widest">QUICK STATS</h3>
         <div className="space-y-4">
           <div className="flex justify-between items-center">
-            <span className="text-muted-foreground">This week</span>
-            <span className="font-semibold" data-testid="stat-this-week">{stats.thisWeek} ships</span>
+            <span className="text-muted-foreground font-mono uppercase tracking-wide">THIS WEEK</span>
+            <span className="font-bold text-accent" data-testid="stat-this-week">{stats.thisWeek} SHIPS</span>
           </div>
           <div className="flex justify-between items-center">
-            <span className="text-muted-foreground">Showcases</span>
-            <span className="font-semibold" data-testid="stat-showcases">12 projects</span>
+            <span className="text-muted-foreground font-mono uppercase tracking-wide">SHOWCASES</span>
+            <span className="font-bold text-accent" data-testid="stat-showcases">12 PROJECTS</span>
           </div>
           <div className="flex justify-between items-center">
-            <span className="text-muted-foreground">Current streak</span>
-            <span className="font-semibold text-primary" data-testid="stat-current-streak">{stats.currentStreak} days</span>
+            <span className="text-muted-foreground font-mono uppercase tracking-wide">CURRENT STREAK</span>
+            <span className="font-bold text-primary" data-testid="stat-current-streak">{stats.currentStreak} DAYS</span>
           </div>
           <div className="flex justify-between items-center">
-            <span className="text-muted-foreground">Best streak</span>
-            <span className="font-semibold" data-testid="stat-best-streak">{stats.bestStreak} days</span>
+            <span className="text-muted-foreground font-mono uppercase tracking-wide">BEST STREAK</span>
+            <span className="font-bold text-accent" data-testid="stat-best-streak">{stats.bestStreak} DAYS</span>
           </div>
         </div>
       </div>

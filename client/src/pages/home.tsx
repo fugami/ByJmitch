@@ -17,8 +17,8 @@ export default function Home() {
                 <span className="text-primary-foreground font-semibold text-lg">J</span>
               </div>
               <div>
-                <h1 className="text-xl font-semibold">Jordan Mitchell</h1>
-                <p className="text-sm text-muted-foreground">Creative Developer</p>
+                <h1 className="text-xl font-bold tracking-wider uppercase">JORDAN WILLIAMS</h1>
+                <p className="text-sm text-accent font-creative">CREATIVE DEVELOPER</p>
               </div>
             </div>
             <div className="flex items-center space-x-4">
@@ -50,25 +50,25 @@ export default function Home() {
           <nav className="flex space-x-8">
             <button
               onClick={() => setActiveTab('feed')}
-              className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
+              className={`py-4 px-1 border-b-2 font-bold text-sm transition-colors uppercase tracking-wider ${
                 activeTab === 'feed'
-                  ? 'border-primary text-primary'
-                  : 'border-transparent text-muted-foreground hover:text-foreground'
+                  ? 'border-accent text-primary edgy-glow'
+                  : 'border-transparent text-muted-foreground hover:text-primary'
               }`}
               data-testid="tab-feed"
             >
-              Feed
+              FEED
             </button>
             <button
               onClick={() => setActiveTab('showcase')}
-              className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
+              className={`py-4 px-1 border-b-2 font-bold text-sm transition-colors uppercase tracking-wider ${
                 activeTab === 'showcase'
-                  ? 'border-primary text-primary'
-                  : 'border-transparent text-muted-foreground hover:text-foreground'
+                  ? 'border-accent text-primary edgy-glow'
+                  : 'border-transparent text-muted-foreground hover:text-primary'
               }`}
               data-testid="tab-showcase"
             >
-              Showcase
+              SHOWCASE
             </button>
           </nav>
         </div>

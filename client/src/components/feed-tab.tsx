@@ -57,7 +57,7 @@ export function FeedTab() {
       {/* Minimal Feed Content */}
       <div className="lg:col-span-2">
         <div className="mb-8">
-          <h2 className="text-2xl font-light mb-6 text-foreground">Recent Activity</h2>
+          <h2 className="text-2xl font-bold mb-6 text-primary uppercase tracking-widest">RECENT ACTIVITY</h2>
         </div>
 
         <div className="space-y-1">
