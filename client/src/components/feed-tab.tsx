@@ -266,7 +266,7 @@ export function FeedTab() {
                   onClick={() => setAnalyticsView('ships')}
                   className="h-6 px-2 text-xs"
                 >
-                  SHIPS
+                  PRACTICES
                 </Button>
                 <Button
                   size="sm"
@@ -274,7 +274,7 @@ export function FeedTab() {
                   onClick={() => setAnalyticsView('all')}
                   className="h-6 px-2 text-xs"
                 >
-                  ALL
+                  SHOWCASES
                 </Button>
               </div>
             </div>
@@ -282,8 +282,8 @@ export function FeedTab() {
             <div className="space-y-2">
               {(() => {
                 const items = analyticsView === 'ships' 
-                  ? feedItems?.filter(item => !item.isShowcase) || []
-                  : [...(feedItems || []), ...(showcaseProjects?.map(p => ({ category: p.projectType })) || [])];
+                  ? feedItems?.filter(item => item.type === 'ship') || []
+                  : feedItems?.filter(item => item.type === 'showcase') || [];
                 
                 const typeCounts = items.reduce((acc, item) => {
                   const category = 'category' in item ? item.category : item.projectType;
@@ -294,6 +294,7 @@ export function FeedTab() {
                 const total = Object.values(typeCounts).reduce((sum, count) => sum + count, 0);
                 
                 return Object.entries(typeCounts)
+                  .filter(([type]) => type && type !== 'null')
                   .sort(([,a], [,b]) => b - a)
                   .map(([type, count]) => (
                     <div key={type} className="space-y-1">
