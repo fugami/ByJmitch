@@ -139,12 +139,12 @@ export function Heatmap() {
             <span>Fri</span>
             <span>Sat</span>
           </div>
-          <div className="grid grid-cols-7 gap-1">
+          <div className="grid grid-cols-7 gap-2 w-full">
             {heatmapData.map((week, weekIndex) =>
               week.map((day, dayIndex) => (
                 <div
                   key={`${weekIndex}-${dayIndex}`}
-                  className="w-3 h-3 rounded-sm transition-all duration-200 hover:scale-110 hover:ring-2 hover:ring-primary cursor-pointer bg-accent"
+                  className="aspect-square rounded-sm transition-all duration-200 hover:scale-110 hover:ring-2 hover:ring-primary cursor-pointer bg-accent"
                   style={getOpacityStyle(day.shipCount)}
                   title={`${day.shipCount} ships on ${new Date(day.date).toLocaleDateString()}`}
                   data-testid={`heatmap-cell-${day.date}`}
