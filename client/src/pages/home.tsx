@@ -20,7 +20,7 @@ export default function Home() {
               </div>
               <div>
                 <h1 className="text-xl font-bold tracking-wider uppercase">JORDAN WILLIAMS</h1>
-                <p className="text-sm text-accent font-creative">CREATIVE DEVELOPER</p>
+                <p className="text-sm text-accent font-creative">CREATIVE DIRECTOR</p>
               </div>
             </div>
             <div className="flex items-center space-x-4">
