@@ -14,9 +14,10 @@ export function Heatmap() {
     const allPosts = posts; // Count both 'ship' and 'showcase' types
     const shipCountByDate = new Map<string, number>();
     
-    // Count all posts by date from actual posts
+    // Count all posts by date from actual posts (using local time)
     allPosts.forEach(post => {
-      const dateStr = new Date(post.timestamp).toISOString().split('T')[0];
+      const date = new Date(post.timestamp);
+      const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
       shipCountByDate.set(dateStr, (shipCountByDate.get(dateStr) || 0) + 1);
     });
 
@@ -34,7 +35,7 @@ export function Heatmap() {
       for (let day = 0; day < 7; day++) {
         const date = new Date(startDate);
         date.setDate(startDate.getDate() + (week * 7 + day));
-        const dateStr = date.toISOString().split('T')[0];
+        const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
         const shipCount = shipCountByDate.get(dateStr) || 0;
         
         // Track maximum ships in any single day
@@ -52,16 +53,20 @@ export function Heatmap() {
     const last28Days = new Date(today);
     last28Days.setDate(today.getDate() - 28);
     
-    const recentShips = allPosts.filter(post => 
-      new Date(post.timestamp) >= last28Days
-    );
+    const recentShips = allPosts.filter(post => {
+      const postDate = new Date(post.timestamp);
+      return postDate >= last28Days;
+    });
     const totalShips = recentShips.length;
     
     // This week ships
     const thisWeekStart = new Date(today);
     thisWeekStart.setDate(today.getDate() - today.getDay());
     const thisWeekShips = allPosts
-      .filter(post => new Date(post.timestamp) >= thisWeekStart)
+      .filter(post => {
+        const postDate = new Date(post.timestamp);
+        return postDate >= thisWeekStart;
+      })
       .length;
 
     // Calculate streaks based on the actual daily data in the heatmap
