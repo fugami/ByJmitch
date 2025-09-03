@@ -22,6 +22,7 @@ export const posts = pgTable("posts", {
   date: text("date"), // For showcase posts - project date
   duration: text("duration"), // For showcase posts
   tools: text("tools"), // For showcase posts
+  videoUrl: text("video_url"), // For video links (YouTube, Loom, Instagram, Twitter)
   timestamp: timestamp("timestamp").defaultNow().notNull(), // Creation timestamp
 });
 
@@ -88,7 +89,6 @@ export const insertShowcasePostSchema = insertPostSchema.extend({
   clientType: z.string().min(1),
   date: z.string().min(1),
 }).omit({
-  projectType: true,
   details: true,
 });
 

@@ -369,6 +369,21 @@ export class MemStorage implements IStorage {
         clientType: "Client",
         imageUrl: "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=300",
         date: "Jul 2023"
+      },
+      {
+        title: "Creative Portfolio Demo",
+        description: "Interactive demo showcasing modern web development techniques with smooth animations and responsive design. Features video integration and modern UI components.",
+        projectType: "Web Development",
+        clientType: "Personal",
+        imageUrl: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=300",
+        date: "Jan 2024",
+        duration: "2 weeks",
+        tools: "React, TypeScript, Framer Motion",
+        videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        stats: {
+          views: "2.5K",
+          likes: 89
+        }
       }
     ];
 
@@ -408,7 +423,8 @@ export class MemStorage implements IStorage {
         transcript: project.transcript ?? null,
         organizedTranscript: project.organizedTranscript ?? null,
         tools: project.tools ?? null,
-        stats: project.stats ?? {}
+        stats: project.stats ?? {},
+        videoUrl: (project as any).videoUrl ?? null
       };
       this.showcaseProjects.set(id, showcaseProject);
     });
@@ -582,6 +598,7 @@ export class MemStorage implements IStorage {
         date: null,
         duration: null,
         tools: null,
+        videoUrl: null,
         timestamp: item.timestamp
       });
     }
@@ -607,6 +624,7 @@ export class MemStorage implements IStorage {
         date: project.date,
         duration: project.duration,
         tools: project.tools,
+        videoUrl: project.videoUrl,
         timestamp: new Date() // MemStorage doesn't track creation time for showcase
       });
     }

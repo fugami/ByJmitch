@@ -4,6 +4,7 @@ import { Post } from "@shared/schema";
 import { motion } from "framer-motion";
 import { ArrowLeft, Calendar, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { VideoEmbed } from "@/components/VideoEmbed";
 import { useRef, useEffect } from "react";
 
 export default function ProjectDetail() {
@@ -128,7 +129,7 @@ export default function ProjectDetail() {
           <div className="flex items-center gap-6 text-sm text-muted-foreground mb-6">
             <div className="flex items-center gap-2">
               <Calendar className="w-4 h-4" />
-              <span>{formatDate(project.date)}</span>
+              <span>{project.date ? formatDate(project.date) : 'No date'}</span>
             </div>
             {project.duration && (
               <div className="flex items-center gap-2">
@@ -147,6 +148,23 @@ export default function ProjectDetail() {
           </div>
         </div>
 
+        {/* Project Video */}
+        {project.videoUrl && (
+          <motion.div 
+            className="mb-8"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+          >
+            <VideoEmbed 
+              url={project.videoUrl} 
+              title={`${project.title} Video`}
+              className="max-w-4xl mx-auto"
+              data-testid="project-video"
+            />
+          </motion.div>
+        )}
+
         {/* Project Images */}
         {allImages.length > 0 && (
           <motion.div 
@@ -157,7 +175,7 @@ export default function ProjectDetail() {
           >
             <h2 className="text-xl font-semibold mb-4 text-primary">Project Gallery</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {allImages.map((imageUrl, index) => (
+              {allImages.map((imageUrl: string, index: number) => (
                 <motion.div
                   key={index}
                   className="relative group overflow-hidden rounded-lg edgy-border border-border hover:border-accent/50 transition-colors"
@@ -237,7 +255,7 @@ export default function ProjectDetail() {
               <div className="p-4 bg-card rounded-lg edgy-border border-border">
                 <h3 className="text-lg font-semibold mb-3 text-primary">Project Stats</h3>
                 <div className="space-y-2">
-                  {Object.entries(project.stats).map(([key, value]) => (
+                  {Object.entries(project.stats).map(([key, value]: [string, unknown]) => (
                     <div key={key} className="flex justify-between">
                       <span className="text-muted-foreground capitalize">{key}:</span>
                       <span className="text-foreground">{String(value)}</span>
