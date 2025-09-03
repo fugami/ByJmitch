@@ -25,16 +25,7 @@ const SHIP_CATEGORY_OPTIONS = [
 ];
 
 const SHOWCASE_CATEGORY_OPTIONS = [
-  { value: "UI/UX Design", label: "UI/UX Design" },
-  { value: "Mobile App", label: "Mobile App" },
-  { value: "Web Platform", label: "Web Platform" },
-  { value: "Data Viz", label: "Data Visualization" },
-  { value: "Design System", label: "Design System" },
   { value: "Code", label: "Code" },
-  { value: "EdTech", label: "Education Technology" },
-  { value: "E-commerce", label: "E-commerce" },
-  { value: "Marketing", label: "Marketing" },
-  { value: "Analytics", label: "Analytics" },
 ];
 
 export default function CreatePage() {
