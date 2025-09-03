@@ -89,6 +89,7 @@ export function AdminPage() {
         title: item.title,
         description: item.description || '',
         categories: (item as FeedItem).categories || [],
+        videoUrl: item.videoUrl || '',
       });
     } else {
       setEditingShowcase(item.id);
@@ -97,6 +98,7 @@ export function AdminPage() {
         description: item.description || '',
         categories: (item as ShowcaseProject).categories || [],
         date: (item as ShowcaseProject).date,
+        videoUrl: item.videoUrl || '',
       });
     }
   };
@@ -246,6 +248,19 @@ export function AdminPage() {
                       <p className="text-sm text-muted-foreground">{item.description || 'No description'}</p>
                     )}
                   </div>
+                  <div>
+                    <Label>Video URL</Label>
+                    {editingFeedItem === item.id ? (
+                      <Input
+                        value={editData.videoUrl || ''}
+                        onChange={(e) => setEditData({...editData, videoUrl: e.target.value})}
+                        placeholder="YouTube, Loom, Instagram, or Twitter video URL"
+                        data-testid={`input-video-url-${item.id}`}
+                      />
+                    ) : (
+                      <p className="text-sm text-muted-foreground">{item.videoUrl || 'No video'}</p>
+                    )}
+                  </div>
                   <div className="text-xs text-muted-foreground">
                     Created: {formatDate(item.timestamp)}
                   </div>
@@ -360,6 +375,19 @@ export function AdminPage() {
                       />
                     ) : (
                       <p className="text-sm text-muted-foreground">{project.description || 'No description'}</p>
+                    )}
+                  </div>
+                  <div>
+                    <Label>Video URL</Label>
+                    {editingShowcase === project.id ? (
+                      <Input
+                        value={editData.videoUrl || ''}
+                        onChange={(e) => setEditData({...editData, videoUrl: e.target.value})}
+                        placeholder="YouTube, Loom, Instagram, or Twitter video URL"
+                        data-testid={`input-video-url-${project.id}`}
+                      />
+                    ) : (
+                      <p className="text-sm text-muted-foreground">{project.videoUrl || 'No video'}</p>
                     )}
                   </div>
                 </CardContent>
