@@ -20,7 +20,7 @@ const SHIP_CATEGORY_OPTIONS = [
   { value: "photography", label: "Photography" },
   { value: "design", label: "Design" },
   { value: "writing", label: "Writing" },
-  { value: "web-dev", label: "Web Dev" },
+  { value: "code", label: "Code" },
   { value: "morning-pages", label: "Morning Pages" },
 ];
 
@@ -30,6 +30,7 @@ const SHOWCASE_CATEGORY_OPTIONS = [
   { value: "Web Platform", label: "Web Platform" },
   { value: "Data Viz", label: "Data Visualization" },
   { value: "Design System", label: "Design System" },
+  { value: "Code", label: "Code" },
   { value: "EdTech", label: "Education Technology" },
   { value: "E-commerce", label: "E-commerce" },
   { value: "Marketing", label: "Marketing" },
@@ -47,6 +48,8 @@ export default function CreatePage() {
   const [showcaseOrganizedTranscript, setShowcaseOrganizedTranscript] = useState<string | null>(null);
   const [isOrganizingTranscript, setIsOrganizingTranscript] = useState(false);
   const [organizationError, setOrganizationError] = useState<string | null>(null);
+  const [customShipCategories, setCustomShipCategories] = useState<{ value: string; label: string }[]>([]);
+  const [customShowcaseCategories, setCustomShowcaseCategories] = useState<{ value: string; label: string }[]>([]);
   const queryClient = useQueryClient();
 
   // Ship form
@@ -65,7 +68,14 @@ export default function CreatePage() {
   });
 
   // Showcase form
-  const showcaseForm = useForm({
+  const showcaseForm = useForm<{
+    title: string;
+    description: string;
+    categories: string[];
+    clientType: string;
+    date: string;
+    imageUrl: string;
+  }>({
     defaultValues: {
       title: "",
       description: "",
@@ -345,6 +355,22 @@ export default function CreatePage() {
     handleFileChange(e.dataTransfer.files, type);
   };
 
+  const handleCreateShipCategory = (label: string) => {
+    const value = label.toLowerCase().replace(/\s+/g, '-');
+    const newCategory = { value, label };
+    setCustomShipCategories(prev => [...prev, newCategory]);
+  };
+
+  const handleCreateShowcaseCategory = (label: string) => {
+    const value = label.toLowerCase().replace(/\s+/g, '-');
+    const newCategory = { value, label };
+    setCustomShowcaseCategories(prev => [...prev, newCategory]);
+  };
+
+  // Combine default and custom categories
+  const allShipCategories = [...SHIP_CATEGORY_OPTIONS, ...customShipCategories];
+  const allShowcaseCategories = [...SHOWCASE_CATEGORY_OPTIONS, ...customShowcaseCategories];
+
   return (
     <PasswordProtection pageName="CREATE">
       <div className="min-h-screen bg-background">
@@ -433,12 +459,13 @@ export default function CreatePage() {
                   CATEGORIES *
                 </Label>
                 <MultiSelect
-                  options={SHIP_CATEGORY_OPTIONS}
+                  options={allShipCategories}
                   selectedValues={shipForm.watch("categories") || []}
                   onSelectionChange={(values) => {
                     shipForm.setValue("categories", values);
                     shipForm.trigger("categories");
                   }}
+                  onCreateCategory={handleCreateShipCategory}
                   placeholder="Select practice categories..."
                   className="mt-1"
                   error={shipForm.formState.errors.categories?.message}
@@ -591,7 +618,7 @@ export default function CreatePage() {
                     }}
                     projectData={{
                       title: showcaseForm.watch('title'),
-                      category: showcaseForm.watch('category'),
+                      categories: showcaseForm.watch('categories'),
                       date: showcaseForm.watch('date'),
                       clientType: "Personal"
                     }}
@@ -676,7 +703,7 @@ export default function CreatePage() {
                   PROJECT CATEGORIES *
                 </Label>
                 <MultiSelect
-                  options={SHOWCASE_CATEGORY_OPTIONS}
+                  options={allShowcaseCategories}
                   selectedValues={showcaseForm.watch("categories") || []}
                   onSelectionChange={(values) => {
                     showcaseForm.setValue("categories", values);
@@ -684,6 +711,7 @@ export default function CreatePage() {
                     showcaseForm.clearErrors("root");
                     showcaseForm.trigger("categories");
                   }}
+                  onCreateCategory={handleCreateShowcaseCategory}
                   placeholder="Select project categories..."
                   className="mt-1"
                   error={showcaseForm.formState.errors.categories?.message}

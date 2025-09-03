@@ -7,6 +7,7 @@ interface MultiSelectProps {
   options: { value: string; label: string }[];
   selectedValues: string[];
   onSelectionChange: (values: string[]) => void;
+  onCreateCategory?: (categoryLabel: string) => void;
   placeholder?: string;
   className?: string;
   error?: string;
@@ -16,6 +17,7 @@ export function MultiSelect({
   options,
   selectedValues,
   onSelectionChange,
+  onCreateCategory,
   placeholder = "Select categories...",
   className = "",
   error
@@ -54,12 +56,24 @@ export function MultiSelect({
     onSelectionChange(selectedValues.filter(v => v !== value));
   };
 
+  const handleCreateCategory = (label: string) => {
+    const value = label.toLowerCase().replace(/\s+/g, '-');
+    if (onCreateCategory) {
+      onCreateCategory(label);
+    }
+    handleOptionSelect(value);
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Backspace" && searchTerm === "" && selectedValues.length > 0) {
       handleOptionRemove(selectedValues[selectedValues.length - 1]);
-    } else if (e.key === "Enter" && filteredOptions.length > 0) {
+    } else if (e.key === "Enter") {
       e.preventDefault();
-      handleOptionSelect(filteredOptions[0].value);
+      if (filteredOptions.length > 0) {
+        handleOptionSelect(filteredOptions[0].value);
+      } else if (searchTerm.trim() && onCreateCategory) {
+        handleCreateCategory(searchTerm.trim());
+      }
     } else if (e.key === "Escape") {
       setIsOpen(false);
       setSearchTerm("");
@@ -154,8 +168,21 @@ export function MultiSelect({
                 </button>
               ))
             ) : (
-              <div className="px-3 py-2 text-sm text-muted-foreground">
-                {searchTerm ? `No results for "${searchTerm}"` : "No more options available"}
+              <div>
+                {searchTerm.trim() && onCreateCategory ? (
+                  <button
+                    type="button"
+                    onClick={() => handleCreateCategory(searchTerm.trim())}
+                    className="w-full px-3 py-2 text-left text-sm hover:bg-muted transition-colors text-primary"
+                    data-testid="create-category-option"
+                  >
+                    Create "{searchTerm.trim()}"
+                  </button>
+                ) : (
+                  <div className="px-3 py-2 text-sm text-muted-foreground">
+                    {searchTerm ? `No results for "${searchTerm}"` : "No more options available"}
+                  </div>
+                )}
               </div>
             )}
           </motion.div>
