@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { ActivityData, Post } from "@shared/schema";
 import { useMemo } from "react";
 
-export function Heatmap() {
+// Custom hook to calculate heatmap stats
+export function useHeatmapStats() {
   const { data: posts, isLoading: postsLoading } = useQuery<Post[]>({
     queryKey: ['/api/posts'],
   });
@@ -108,6 +109,12 @@ export function Heatmap() {
       maxShips: maxShipsInPeriod
     };
   }, [posts]);
+
+  return { heatmapData, stats, maxShips, isLoading: postsLoading };
+}
+
+export function Heatmap() {
+  const { heatmapData, stats, maxShips, isLoading: postsLoading } = useHeatmapStats();
 
   const getOpacityStyle = (shipCount: number) => {
     if (maxShips === 0) {

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Post } from "@shared/schema";
-import { Heatmap } from "./heatmap";
+import { Heatmap, useHeatmapStats } from "./heatmap";
 import { AudioPlayer } from "./ui/audio-player";
 import { ImageGalleryModal } from "./image-gallery-modal";
 import { Star, ChevronDown, BarChart3, PieChart } from "lucide-react";
@@ -49,6 +49,9 @@ export function FeedTab() {
   const { data: allPosts, isLoading } = useQuery<Post[]>({
     queryKey: ['/api/posts'],
   });
+
+  // Get calculated streak stats from the heatmap hook
+  const { stats } = useHeatmapStats();
 
   // Show all posts in the feed (both ships and showcase projects)
   const feedItems = allPosts || [];
@@ -326,11 +329,11 @@ export function FeedTab() {
               </div>
               <div className="flex justify-between">
                 <span className="text-xs text-muted-foreground font-mono">CURRENT STREAK:</span>
-                <span className="text-xs font-mono">1 DAYS</span>
+                <span className="text-xs font-mono">{stats.currentStreak} DAYS</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-xs text-muted-foreground font-mono">BEST STREAK:</span>
-                <span className="text-xs font-mono">1 DAYS</span>
+                <span className="text-xs font-mono">{stats.bestStreak} DAYS</span>
               </div>
               
             </div>
