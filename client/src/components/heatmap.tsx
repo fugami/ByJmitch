@@ -72,24 +72,27 @@ export function Heatmap() {
     // Calculate streaks based on the actual daily data in the heatmap
     let currentStreak = 0;
     let bestStreak = 0;
-    let tempStreak = 0;
     
     // Flatten heatmap data and sort by date (most recent first)
     const allDays = weeks.flat().sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
     
+    // Calculate current streak (from most recent day backwards)
+    for (const day of allDays) {
+      if (day.shipCount > 0) {
+        currentStreak++;
+      } else {
+        // Stop counting current streak when we hit a day with no activity
+        break;
+      }
+    }
+    
+    // Calculate best streak (scan through all days for longest consecutive sequence)
+    let tempStreak = 0;
     for (const day of allDays) {
       if (day.shipCount > 0) {
         tempStreak++;
-        if (tempStreak === 1 && currentStreak === 0) {
-          currentStreak = tempStreak;
-        } else if (currentStreak > 0) {
-          currentStreak = tempStreak;
-        }
         bestStreak = Math.max(bestStreak, tempStreak);
       } else {
-        if (currentStreak > 0) {
-          currentStreak = 0;
-        }
         tempStreak = 0;
       }
     }
